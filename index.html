@@ -20,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 .land path{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
 .land path.sel{stroke:#2b3a55;stroke-width:3;filter:brightness(1.08)}
 .shadow path{fill:#8fc6dc;stroke:#8fc6dc;stroke-width:6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.hit path{fill:transparent;stroke:transparent;stroke-width:22;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:all;cursor:pointer}
 .dots circle{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
 .dots circle.sel{stroke:#2b3a55;stroke-width:3}
 .lab text{font-family:var(--k);fill:#2b3a55;text-anchor:middle;paint-order:stroke;stroke:#fffdf4;stroke-linejoin:round;pointer-events:none}
@@ -99,7 +100,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <pattern id="wave" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M6 20q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/></pattern>
 </defs>
 <rect id="seaBg" x="-99999" y="-99999" width="199998" height="199998" fill="#bfe8f8"/>
-<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="shadow" id="shadow"></g><g class="land" id="land"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
+<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="shadow" id="shadow"></g><g class="hit" id="hit"></g><g class="land" id="land"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
 </svg>
 <header>
 <h1 id="ttl"></h1>
@@ -122,7 +123,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <script>
 {
 const $=s=>document.getElementById(s), NS='http://www.w3.org/2000/svg';
-const svg=$('map'),vp=$('vp'),land=$('land'),dots=$('dots'),lab=$('lab'),shadow=$('shadow'),deco=$('deco'),seaLab=$('seaLab'),blobs=$('blobs'),pop=$('pop');
+const svg=$('map'),vp=$('vp'),hit=$('hit'),land=$('land'),dots=$('dots'),lab=$('lab'),shadow=$('shadow'),deco=$('deco'),seaLab=$('seaLab'),blobs=$('blobs'),pop=$('pop');
 const FILL=['#b6dc4a','#ffe15a','#ffad5c','#ff9fbd','#63cfc0','#f9c79c'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('ttl').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
@@ -150,8 +151,9 @@ function build(m){
  M=MODES[m];mode=m;$('ttl').innerHTML=[...(m==='world'?'세계 지도':'미국 50개 주')].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
  land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('');
  shadow.innerHTML=M.list.map(c=>c.d&&c.ar>40?`<path d="${c.d}"/>`:'').join('');
+ hit.innerHTML=M.list.map((c,i)=>c.d&&c.ar<40?`<path data-i="${i}" d="${c.d}"/>`:'').join('');
  dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${FILL[c.c||0]}"/>`:'').join('');
- lab.innerHTML=M.list.map((c,i)=>`<text data-i="${i}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
+ lab.innerHTML=M.list.filter(c=>c.ar>=40).map((c,i)=>`<text data-i="${M.list.indexOf(c)}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
  seaLab.innerHTML=M.sea.map(([ko,en,lo,la,s])=>{const[x,y]=m==='world'?P(lo,la):[lo,la];return`<text x="${x}" y="${y}" data-s="${s}"><tspan>${ko}</tspan><tspan class="en" x="${x}" dy="1.1em">${en}</tspan></text>`}).join('');
  deco.innerHTML=M.deco.map(([n,x,y,s])=>`<use href="#${n}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('');
  blobs.innerHTML=M.blobs.map(([lo,la,r])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r}" fill="#d6f2fc"/>`}).join('');
@@ -179,16 +181,15 @@ function labels(){
  for(const[t,c,ko,en] of labEls){
   const side=Math.sqrt(c.ar)*k;
   let fs=Math.max(12,Math.min(24,side/6));
-  const show=c.ar>=40?side>c.ko.length*fs*0.9+8:k/kmin>4;
+  const show=side>c.ko.length*fs*0.9+8;
   if(!show){t.style.display='none';continue}
   t.style.display='';
-  if(c.ar<40){fs=13;t.setAttribute('y',c.y-9/k)}
   t.setAttribute('font-size',fs/k);t.setAttribute('stroke-width',4/k);
-  en.style.display=(c.ar<40||side>c.en.length*fs*0.45+20&&fs>=13)?'':'none';
+  en.style.display=(side>c.en.length*fs*0.45+20&&fs>=13)?'':'none';
   en.setAttribute('font-size',fs*0.62/k);
  }
  shadow.setAttribute('transform',`translate(0,${4/k})`);
- for(const[d,c] of dotEls){d.setAttribute('r',(c===sel?9:6.5)/k)}
+ for(const[d,c] of dotEls){const tiny=Math.sqrt(c.ar||0)*k<7;d.style.display=tiny||c===sel?'':'none';d.setAttribute('r',(c===sel?8:5)/k)}
  for(const t of seaLab.children){const s=+t.dataset.s;t.setAttribute('font-size',Math.max(14,Math.min(30,22*s*Math.sqrt(k/kmin)))/k)}
  seaLab.style.display='';
 }
@@ -201,7 +202,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pts.se
 });
 svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
-  const nk=Math.max(kmin,Math.min(kmin*30,pinch.k*d/pinch.d));const mx=(pinch.cx-pinch.tx)/pinch.k,my=(pinch.cy-pinch.ty)/pinch.k;
+  const nk=Math.max(kmin,Math.min(kmin*60,pinch.k*d/pinch.d));const mx=(pinch.cx-pinch.tx)/pinch.k,my=(pinch.cy-pinch.ty)/pinch.k;
   k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place();return}
  if(pts.size===1&&start){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)>10)moved=true;if(moved){tx=start.tx+dx;ty=start.ty+dy;apply();place()}}
 });
@@ -210,9 +211,9 @@ function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
  if(pts.size===0){if(!moved&&start)tap(e);start=null;pinch=null}}
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size){start=null;pinch=null}});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0018))},{passive:false});
-function zoomAt(cx,cy,f){const nk=Math.max(kmin,Math.min(kmin*30,k*f));const mx=(cx-tx)/k,my=(cy-ty)/k;k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place()}
+function zoomAt(cx,cy,f){const nk=Math.max(kmin,Math.min(kmin*60,k*f));const mx=(cx-tx)/k,my=(cy-ty)/k;k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place()}
 let anim=0;
-function zoomAnim(f){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math.min(kmin*30,k*f)),cx=W/2,cy=H/2,mx=(cx-tx)/k,my=(cy-ty)/k,t0=performance.now();
+function zoomAnim(f){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math.min(kmin*60,k*f)),cx=W/2,cy=H/2,mx=(cx-tx)/k,my=(cy-ty)/k,t0=performance.now();
  const step=t=>{const p=Math.min(1,(t-t0)/250),e=1-(1-p)**3;k=k0+(k1-k0)*e;tx=cx-mx*k;ty=cy-my*k;apply();place();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
 $('zi').onclick=()=>zoomAnim(1.8);$('zo').onclick=()=>zoomAnim(1/1.8);$('zr').onclick=()=>{fit();close()};
 

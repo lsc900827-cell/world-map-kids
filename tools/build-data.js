@@ -23,9 +23,13 @@ const out=[];
 function ringsOf(ft){const g=ft.geometry;if(!g)return[];return g.type==='Polygon'?[g.coordinates]:g.coordinates}
 const ids=Object.keys(byId);
 let minY=1e9,maxY=-1e9,minX=1e9,maxX=-1e9;
-for(const id of ids){
-  const geom=topo.merge(w,byId[id]);const polys=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;
-  if(!polys.length)continue;
+let w10=require(M+'world-atlas/countries-10m.json');
+for(const g of w10.objects.countries.geometries){ if(g.properties.name==='Somaliland')g.id='706'; if(g.properties.name==='N. Cyprus')g.id='196'; if(g.properties.name==='Kosovo')g.id='XK';}
+w10=simp.presimplify(w10);w10=simp.simplify(w10,simp.quantile(w10,0.93));
+const by10={};for(const g of w10.objects.countries.geometries)if(g.id)(by10[g.id]??=[]).push(g);
+function shape(T,gs,dropMin){
+  const geom=topo.merge(T,gs);const polys=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;
+  if(!polys.length)return null;
   // unwrap
   const ul=polys.map(poly=>poly.map(ring=>{let prev=null;return ring.map(([l,p])=>{let x=norm(l-C);if(prev!==null){while(x-prev>180)x-=360;while(x-prev<-180)x+=360}prev=x;return[x,p]})}));
   const mean=r=>r.reduce((a,b)=>a+b[0],0)/r.length;
@@ -36,19 +40,25 @@ for(const id of ids){
   const ppl=shifted.map(poly=>poly.map(r=>r.map(([x,p])=>prj(x,Math.max(-89,Math.min(89,p)))))).map(pp=>{let a=0;const r=pp[0];for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];return[pp,Math.abs(a/2)]});
   const big=Math.max(...ppl.map(q=>q[1]));
   for(const [pp,a] of ppl){
-    if(a<big&&a<0.6)continue;
+    if(a<big&&a<dropMin)continue;
     const r=pp[0];
-    for(const r of pp){d+=rp(r)}
+    for(const r of pp){if(r.length>=4)d+=rp(r)}
     area+=a;
     if(a>bestA){bestA=a;best=pp}
     for(const q of r){minX=Math.min(minX,q[0]);maxX=Math.max(maxX,q[0]);minY=Math.min(minY,q[1]);maxY=Math.max(maxY,q[1])}
   }
+  return{d,area,best,ring:ppl};
+}
+for(const id of ids){
+  let sh=shape(w,byId[id],0.6);if(!sh)continue;
+  if(sh.area<120&&by10[id]){const s2=shape(w10,by10[id],0.004);if(s2)sh=s2}
+  const{d,area,best}=sh;
   const lp=polylabel(best,0.5);
   const a2=id==='XK'?'XK':iso.numericToAlpha2(id);
   out.push({a2,en:EN[a2]||iso.getName(a2,'en',{select:'alias'})||iso.getName(a2,'en'),ko:KO[a2]||iso.getName(a2,'ko'),d,x:+lp[0].toFixed(1),y:+lp[1].toFixed(1),ar:Math.round(area)});
 }
 // Tuvalu dot
-{const [x,y]=prj(norm(179.2-C),-8.5);out.push({a2:'TV',en:'Tuvalu',ko:'투발루',d:'',x:+x.toFixed(1),y:+y.toFixed(1),ar:0})}
+{const sh=shape(w10,by10['798'],0);const lp=polylabel(sh.best,0.05);out.push({a2:'TV',en:'Tuvalu',ko:'투발루',d:sh.d,x:+lp[0].toFixed(1),y:+lp[1].toFixed(1),ar:Math.max(1,Math.round(sh.area))})}
 // neighbor coloring by projected bbox touching via topojson neighbors
 const mergedGeoms=ids.map(id=>({type:'GeometryCollection',geometries:byId[id]}));
 const nbr=topo.neighbors(ids.map(id=>{const arcs=[];for(const g of byId[id]){if(g.type==='Polygon')arcs.push(g.arcs);else if(g.type==='MultiPolygon')arcs.push(...g.arcs)}return{type:'MultiPolygon',arcs}}));
