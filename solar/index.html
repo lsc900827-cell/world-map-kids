@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>태양계 탐험</title>
+<meta name="theme-color" content="#05060f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2b3a55;--k:'Jua',system-ui,sans-serif;--e:'Baloo 2','Jua',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060f;color:#fff;font:16px/1.4 var(--k);user-select:none;-webkit-user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lab{position:absolute;left:0;top:0;text-align:center;white-space:nowrap;line-height:1.05;text-shadow:0 1px 3px #000,0 0 8px #000;will-change:transform}
+.lab b{display:block;font:400 18px var(--k);color:#fff}
+.lab i{display:block;font:600 13px var(--e);font-style:normal;color:#9ec3ff}
+.lab.star b{color:#ffd166;font-size:20px}
+.lab.dwarf b{color:#e2c8ff;font-size:16px}.lab.dwarf i{color:#c3a5f0}
+.lab.moon b{font-size:14px;color:#dfe7f5}.lab.moon i{font-size:11px;color:#a8b6cf}
+.lab.sel b{color:#ffd84a}
+header{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;pointer-events:none}
+h1{margin:0;font:400 clamp(26px,4vw,42px)/1.05 var(--k);letter-spacing:1px;text-shadow:0 3px 0 #1b2140,0 0 14px rgba(0,0,0,.6)}
+h1 span:nth-child(5n+1){color:#ff8a65}h1 span:nth-child(5n+2){color:#ffd166}h1 span:nth-child(5n+3){color:#7bd88f}h1 span:nth-child(5n+4){color:#6cb8ff}h1 span:nth-child(5n){color:#c59bff}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:400 20px var(--k);min-height:52px;padding:0 20px 0 12px;box-shadow:0 4px 0 #5a6aa0;cursor:pointer}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #5a6aa0}
+.pill svg{width:26px;height:26px}
+#home{margin-left:auto}
+#side{position:fixed;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 66px);display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+#play.paused{background:#ffd84a}
+#play .pz{display:none}#play.paused .pz{display:block}#play.paused .ps{display:none}
+#info{width:44px;height:44px;min-height:0;padding:0;justify-content:center;font:800 22px var(--e);background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+#chips{position:fixed;left:0;right:0;bottom:0;padding:8px 10px max(10px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:linear-gradient(transparent,rgba(5,6,15,.85) 35%);touch-action:pan-x}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:0 0 auto;border:0;border-radius:20px;background:rgba(255,255,255,.1);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px 6px;min-width:76px;cursor:pointer;font:400 17px var(--k)}
+#chips button.dwarf{background:rgba(197,155,255,.13)}
+#chips button.on{background:#ffd84a;color:var(--ink)}
+#chips button:active{transform:scale(.94)}
+#chips b{font-weight:400}
+.ball{display:block;width:44px;height:44px;border-radius:50%;background-size:200% 100%;background-position:0 50%;box-shadow:inset -9px -7px 14px rgba(0,0,0,.6),inset 3px 3px 8px rgba(255,255,255,.18);animation:spin 18s linear infinite;flex:none}
+.ball.star{box-shadow:0 0 14px #ffb347,inset -4px -4px 10px rgba(160,60,0,.4)}
+.ball.big{width:112px;height:112px;box-shadow:inset -22px -16px 30px rgba(0,0,0,.65),inset 6px 6px 16px rgba(255,255,255,.18)}
+.ball.big.star{box-shadow:0 0 30px #ffb347,inset -8px -8px 20px rgba(160,60,0,.4)}
+.ball.sm{width:28px;height:28px}
+@keyframes spin{to{background-position:-200% 50%}}
+#pop{position:fixed;left:12px;top:calc(max(10px,env(safe-area-inset-top)) + 66px);width:min(330px,calc(100vw - 24px));max-height:calc(100% - 190px);overflow:auto;background:#fff;color:var(--ink);border-radius:26px;padding:16px 16px 14px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.45);text-align:center;transform-origin:20% 0;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+#pop[hidden]{display:none}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+#pop .pic{display:grid;place-items:center;margin:2px 0 8px}
+#pop .kind{display:inline-block;font:400 15px var(--k);background:#eef2fb;color:#5a6a8c;border-radius:999px;padding:3px 12px}
+#pop .en{font:800 clamp(28px,3.6vw,36px)/1.05 var(--e);margin-top:6px}
+#pop .ko{font:400 26px/1.2 var(--k);color:#f0624d;margin-top:2px}
+#pop .fact{font:400 19px/1.4 var(--k);margin:10px 4px 0;color:#3b4a66}
+#pop .row{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#pop button{border:0;border-radius:999px;font:400 20px var(--k);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+#say{min-height:52px;padding:0 20px;background:#2f8fd8;color:#fff;box-shadow:0 4px 0 #1f6fae}
+#say svg{width:26px;height:26px}
+#say.talk{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:scale(1.07)}}
+#close{position:absolute;top:8px;right:8px;width:44px;height:44px;justify-content:center;background:#f1f4f8;color:#6b7a94}
+#pop .fam{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px;padding-top:10px;border-top:2px dashed #e6ebf4}
+#pop .fam[hidden]{display:none}
+#pop .fam .t{width:100%;font-size:16px;color:#7a88a6}
+#pop .fam button{background:#f1f4fb;color:var(--ink);font-size:17px;padding:5px 12px 5px 6px;min-height:42px}
+#hint{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(255,255,255,.92);color:var(--ink);border-radius:22px;padding:10px 18px;font-size:19px;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+#hint.off{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#ffd166;background:#05060f;transition:opacity .6s;z-index:9}
+#load.done{opacity:0;pointer-events:none}
+#credits{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
+#credits[hidden]{display:none}
+#credits .box{background:#fff;color:var(--ink);border-radius:20px;padding:18px 20px;max-width:640px;max-height:80vh;overflow:auto;font:14px/1.5 system-ui,sans-serif;position:relative}
+#credits h3{margin:0 0 8px;font:400 22px var(--k)}
+#credits .x{position:absolute;top:8px;right:8px;border:0;border-radius:50%;width:40px;height:40px;background:#f1f4f8;font-size:20px;cursor:pointer}
+button:focus-visible{outline:3px solid #6cb8ff;outline-offset:2px}
+@media (max-height:560px){#pop{max-height:calc(100% - 150px)}.ball.big{width:80px;height:80px}#pop .fact{font-size:17px}}
+@media (prefers-reduced-motion:reduce){#pop,#say.talk,.ball{animation:none}}
+</style>
+</head>
+<body>
+<div id="load">우주로 날아가는 중… 🚀</div>
+<canvas id="c" aria-label="3D 태양계"></canvas>
+<div id="labels"></div>
+<header>
+<h1 id="ttl"></h1>
+<button class="pill" id="home" aria-label="처음 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>처음으로</button>
+</header>
+<div id="side">
+<button class="pill" id="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="3" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/></svg>전체 보기</button>
+<button class="pill" id="play" aria-label="멈추기"><svg class="ps" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg><svg class="pz" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg><b style="font-weight:400">멈춤</b></button>
+<button class="pill" id="info" aria-label="그림 출처">i</button>
+</div>
+<div id="pop" hidden>
+<button id="close" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="pic"></div>
+<div class="kind"></div>
+<div class="en"></div>
+<div class="ko"></div>
+<div class="fact"></div>
+<div class="row"><button id="say"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>다시 듣기</button></div>
+<div class="fam" hidden></div>
+</div>
+<div id="chips"></div>
+<div id="hint">행성을 눌러 보세요! 한 손가락으로 돌리고, 두 손가락으로 크게 봐요</div>
+<div id="credits" hidden><div class="box">
+<button class="x" aria-label="닫기">✕</button>
+<h3>그림 출처</h3>
+<p>행성과 달의 표면 그림은 <b>Wakusei Planets</b>(John Morris, MIT) 패키지에서 가져왔어요. 대부분 NASA, JPL, USGS, ESA 탐사선 사진(퍼블릭 도메인)이에요.</p>
+<ul>
+<li>태양, 토성, 해왕성: Solar System Scope (CC BY 4.0), 토성 극지방: Nestaeric (CC BY 4.0)</li>
+<li>수성: Shady Tex, Solar System Scope (CC BY 4.0)</li>
+<li>목성, 천왕성: "Jupiter", "Uranus" by Nestaeric, sketchfab.com/Nestaeric (CC BY 4.0)</li>
+<li>금성: NASA/JPL 마젤란 레이더 지도에 구름 색을 입혔어요. 타이탄: NASA/JPL/SSI 카시니 지도에 주황빛 구름 색을 입혔어요.</li>
+<li>지구: NASA Blue Marble. 달: NASA LRO. 화성: NASA/JPL/USGS 바이킹. 세레스: NASA/JPL/DLR 던.</li>
+<li>명왕성, 카론: NASA/JHUAPL/SwRI 뉴호라이즌스. 목성·토성·천왕성·해왕성의 달: NASA/JPL 보이저·갈릴레오·카시니.</li>
+<li>하우메아, 마케마케, 에리스는 가까이서 찍은 사진이 아직 없어서 알려진 색으로 그린 그림이에요.</li>
+</ul>
+<p>3D: three.js (MIT). 크기와 거리는 보기 좋게 줄였어요(실제 비율 아님).</p>
+</div></div>
+<script>
+document.getElementById('ttl').innerHTML=[...'태양계 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
+document.addEventListener('gesturestart',e=>e.preventDefault());
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname)){navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
+</script>
+<script src="app.js"></script>
+</body>
+</html>
