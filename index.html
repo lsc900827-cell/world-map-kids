@@ -152,8 +152,8 @@ const PLANE=`<path d="M-60 96q30-22 60-8t62-6" fill="none" stroke="#fff" stroke-
 <g class="prop"><ellipse cx="192" cy="74" rx="4" ry="26" fill="#9fb8cc" opacity=".85"/></g>`;
 const MODES={
  world:{list:DATA.world.list,box:DATA.world.box,speakHint:'나라를 눌러 보세요!',
-  sea:[['태평양','Pacific Ocean',-150,8,1.4],['대서양','Atlantic Ocean',-42,28,1.1],['대서양','Atlantic Ocean',-22,-22,1],['인도양','Indian Ocean',78,-18,1.2],['북극해','Arctic Ocean',-170,79,.9],['남극해','Southern Ocean',-150,-56,.9]],
-  deco:[['whale',-168,-30,110],['whale',95,-38,90],['ship',-118,-30,80],['sail',62,-40,60],['dolphin',-108,6,70],['fish',178,-25,36],['fish',172,-30,28],['fish',66,6,30],['turtle',-140,-48,50],['octo',-110,-42,56],['cloud',-130,48,90],['cloud',120,60,70],['bear',150,79,60],['peng',30,-55,34],['peng',36,-56,28],['dolphin',-38,-8,70],['fish',-30,40,30]].map(([n,lo,la,s])=>{const[x,y]=P(lo,la);return[n,x,y,s]}),
+  sea:[['태평양','Pacific Ocean',-135,16,1.4],['대서양','Atlantic Ocean',-40,42,.9],['대서양','Atlantic Ocean',-22,-22,1],['인도양','Indian Ocean',78,-18,1.2],['북극해','Arctic Ocean',-170,79,.9],['남극해','Southern Ocean',-150,-56,.9]],
+  deco:[['whale',-168,-30,110],['whale',95,-38,90],['ship',-118,-30,80],['sail',62,-40,60],['dolphin',-112,-6,70],['fish',178,-25,36],['fish',172,-30,28],['fish',66,6,30],['turtle',-140,-48,50],['octo',-110,-42,56],['cloud',-130,48,90],['cloud',120,60,70],['bear',150,79,60],['peng',30,-55,34],['peng',36,-56,28],['dolphin',-38,-8,70],['fish',-34,20,30]].map(([n,lo,la,s])=>{const[x,y]=P(lo,la);return[n,x,y,s]}),
   blobs:[[-140,10,180],[85,-20,140],[-35,10,110]],plane:[-172,30,250]},
  us:{list:DATA.us.list,box:[-70,0,1110,620],speakHint:'주를 눌러 보세요!',
   sea:[['태평양','Pacific Ocean',-20,330,1.1],['대서양','Atlantic Ocean',985,400,1],['멕시코만','Gulf of Mexico',690,555,.9]],
@@ -161,6 +161,8 @@ const MODES={
   blobs:[]}
 };
 let mode='world',M,sel=null,first=true;
+// 영어 음성이 줄임말을 잘못 읽지 않도록 (DR을 Doctor로 읽음)
+const SAY={CD:'D R Congo'};
 let k=1,tx=0,ty=0,kmin=1,W=0,H=0;
 const labEls=[],dotEls=[];
 
@@ -251,7 +253,7 @@ function open(c,x,y){
  $('pe').textContent=c.en;$('pk').textContent=c.ko;
  pop.hidden=false;pop.style.animation='none';pop.offsetWidth;pop.style.animation='';
  anchor={mx:(x-tx)/k,my:(y-ty)/k};place();
- labels();say(c.en);$('hint').classList.add('off');
+ labels();say(SAY[c.a2]&&mode==='world'?SAY[c.a2]:c.en);$('hint').classList.add('off');
 }
 function place(){
  if(pop.hidden||!anchor)return;
@@ -262,7 +264,7 @@ function place(){
 }
 function close(){pop.hidden=true;sel=null;document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
 $('close').onclick=close;
-$('say').onclick=()=>sel&&say(sel.en);
+$('say').onclick=()=>sel&&say(SAY[sel.a2]&&mode==='world'?SAY[sel.a2]:sel.en);
 
 // --- speech (English)
 let voice=null;

@@ -13,7 +13,7 @@ const BODIES = [
   { id: 'mercury', en: 'Mercury', ko: '수성', kind: 'planet', r: 0.9, a: 17, P: 0.241, inc: 7, spin: 50, tilt: 0,
     fact: '태양과 가장 가까운, 가장 작은 행성이에요.' },
   { id: 'venus', en: 'Venus', ko: '금성', kind: 'planet', r: 1.6, a: 24, P: 0.615, inc: 3.4, spin: -70, tilt: 177,
-    fact: '가장 뜨거운 행성이에요. 다른 행성과 반대로 돌아요.' },
+    fact: '가장 뜨거운 행성이에요. 대부분의 행성과 반대 방향으로 돌아요.' },
   { id: 'earth', en: 'Earth', ko: '지구', kind: 'planet', r: 1.7, a: 32, P: 1, inc: 0, spin: 16, tilt: 23.4,
     fact: '우리가 사는 곳! 바다와 생물이 있는 행성이에요.' },
   { id: 'mars', en: 'Mars', ko: '화성', kind: 'planet', r: 1.2, a: 40, P: 1.88, inc: 1.9, spin: 17, tilt: 25,
@@ -38,7 +38,7 @@ const BODIES = [
     fact: '아주 멀리 있는 불그스름한 얼음 왜행성이에요.' },
   { id: 'eris', en: 'Eris', ko: '에리스', kind: 'dwarf', r: 0.9, a: 232, e: 0.44, P: 559, inc: 44, spin: 40, tilt: 10, node: 36,
     proc: 'eris',
-    fact: '명왕성만큼 크고, 가장 멀리 있는 왜행성 중 하나예요.' },
+    fact: '명왕성과 크기가 비슷하고, 아주 멀리 있는 왜행성이에요.' },
 
   // 위성 (p: 어느 행성의 달, a: 행성에서 거리, T: 한 바퀴 시간(초))
   { id: 'moon', en: 'Moon', say: 'The Moon', ko: '달', kind: 'moon', p: 'earth', r: 0.5, a: 3.6, T: 22, inc: 5,
@@ -71,10 +71,9 @@ const BODIES = [
 const BY = Object.fromEntries(BODIES.map(b => [b.id, b]));
 // 영어 음성이 낯선 이름을 잘못 읽지 않도록 소리 나는 대로 적은 철자
 const SAY = {
-  makemake: 'Mocky Mocky', eris: 'Eeris', haumea: 'How-may-uh', ceres: 'Series',
-  deimos: 'Dye-mus', phobos: 'Foe-bos', io: 'Eye-oh', ganymede: 'Gan-ih-meed', callisto: 'Kuh-liss-toe',
-  mimas: 'My-mus', enceladus: 'En-sell-uh-dus', titania: 'Tih-tah-nee-uh', triton: 'Try-tun',
-  charon: 'Kair-un', moon: 'The Moon',
+  // 하이픈(-)을 넣은 철자는 어색하게 끊어 읽어서, 음성이 아는 이름은 그대로 두고 나머지만 띄어 써요
+  makemake: 'Mocky Mocky', eris: 'Eeris', haumea: 'How may ah', ceres: 'Series',
+  io: 'Eye oh', mimas: 'My mus', charon: 'Karon', moon: 'The Moon',
 };
 for (const id in SAY) BY[id].say = SAY[id];
 BY.venus.tint = [232, 200, 140, 0.72];
