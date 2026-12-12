@@ -1,5 +1,7 @@
 # 세계 나라 탐험
 
+시작 화면에서 **세계 지도**, **미국 50개 주**, **태양계**를 고를 수 있어요.
+
 어린이용 그림 세계지도 웹앱이에요. 시작 화면에서 **세계 지도** 또는 **미국 50개 주**를 고르고, 나라나 주를 누르면 작은 창에 영어 이름, 한국 이름, 국기(미국 주는 주 모양)가 뜨고 영어로 이름을 읽어줘요. 두 손가락으로 확대·축소할 수 있어요.
 
 ## 태블릿에 설치하기 (안드로이드)
@@ -14,3 +16,11 @@
 - `data.js` 지도 모양, 나라 이름, 국기 데이터
 - `manifest.json`, `sw.js`, `icon-*.png` 홈 화면 설치와 오프라인용
 - `tools/build-data.js` 지도 데이터를 다시 만드는 스크립트 (Natural Earth / world-atlas, us-atlas, country-flag-icons, i18n-iso-countries)
+
+## 태양계 (solar/)
+
+3D로 태양, 행성 8개, 왜행성 5개(세레스, 명왕성, 하우메아, 마케마케, 에리스), 주요 위성 13개를 보여줘요. 누르면 영어·한국어 이름, 한 줄 설명이 뜨고 영어로 이름을 읽어줘요. 크기와 거리는 보기 좋게 줄인 값이에요.
+
+- `solar/index.html` 화면, `solar/app.js` 3D 코드(빌드 결과), `solar/tex/` 표면 그림
+- `tools/solar/app.src.js` 원본 코드, `tools/solar/build.sh` 로 `solar/app.js`를 다시 만들어요 (three.js, esbuild)
+- 표면 그림: [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) 패키지(MIT)의 그림. 대부분 NASA/JPL/USGS 퍼블릭 도메인이고, 태양·수성·목성·토성·천왕성·해왕성은 Solar System Scope, Shady Tex, Nestaeric의 CC BY 4.0 그림이에요. 자세한 출처는 앱의 ⓘ 버튼에 있어요.
