@@ -283,7 +283,7 @@ mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES
 addEventListener('resize',()=>{if(!M)return;const r=k/kmin;fit();if(r>1){zoomAt(W/2,H/2,r)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('load').remove();
-if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&navigator.serviceWorker.controller){reloaded=true;location.reload()}})}
 }
 </script>
 </body>
