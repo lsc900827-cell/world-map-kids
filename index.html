@@ -28,6 +28,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 .sea text{font-family:var(--k);fill:#3b82c4;text-anchor:middle;pointer-events:none;opacity:.85}
 .sea text tspan.en{font-family:var(--e);font-weight:800;fill:#e0577a}
 .deco{pointer-events:none}
+.fly{animation:fly 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.prop{animation:prop .18s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes fly{from{transform:translateY(4px) rotate(2deg)}to{transform:translateY(-8px) rotate(-3deg)}}
+@keyframes prop{50%{transform:scaleY(.15)}}
 header{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none}
 h1{margin:0;font:400 clamp(26px,4.2vw,44px)/1.05 var(--k);letter-spacing:1px;paint-order:stroke;-webkit-text-stroke:0;text-shadow:0 3px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 5px 10px rgba(43,58,85,.18)}
 h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 span:nth-child(5n+3){color:#3fae5a}h1 span:nth-child(5n+4){color:#2f8fd8}h1 span:nth-child(5n){color:#a065d8}
@@ -72,7 +76,7 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 #say svg{width:26px;height:26px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#3b82c4}
 button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){#pop,#say.talk{animation:none}}
+@media (prefers-reduced-motion:reduce){#pop,#say.talk,.fly,.prop{animation:none}}
 </style>
 </head>
 <body>
@@ -133,11 +137,23 @@ const R=Math.PI/180,C=155,S=330;
 function P(lon,lat){let l=((lon-C)%360+540)%360-180;const l2=l*R,p=lat*R,p2=p*p,p4=p2*p2;
  return[S*l2*(0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4))),-S*p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)))]}
 
+const PLANE=`<path d="M-60 96q30-22 60-8t62-6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12" opacity=".9"/>
+<path d="M78 46q-30-6-52 6 22 4 40 10z" fill="#ffd84a" stroke="#2b3a55" stroke-width="2.5" stroke-linejoin="round"/>
+<image href="face.webp" x="60" y="-54" width="94" height="115"/>
+<path d="M30 40l-14-26h18l22 34z" fill="#2f8fd8" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+<path d="M14 74c0-12 10-22 26-22h122c14 0 24 9 24 22s-10 22-24 22H40c-16 0-26-10-26-22z" fill="#f0624d" stroke="#2b3a55" stroke-width="3"/>
+<path d="M150 70q8-14 20-12 8 2 8 12z" fill="#bfe8f8" stroke="#2b3a55" stroke-width="2.5" opacity=".9"/>
+<path d="M60 62h80" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+<circle cx="56" cy="80" r="5" fill="#fff"/><circle cx="76" cy="80" r="5" fill="#fff"/><circle cx="96" cy="80" r="5" fill="#fff"/>
+<path d="M78 90h66l-10 26H90z" fill="#ffd84a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+<path d="M8 66l-6 18h22z" fill="#ffd84a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="188" cy="74" r="7" fill="#2b3a55"/>
+<g class="prop"><ellipse cx="192" cy="74" rx="4" ry="26" fill="#9fb8cc" opacity=".85"/></g>`;
 const MODES={
  world:{list:DATA.world.list,box:DATA.world.box,speakHint:'나라를 눌러 보세요!',
   sea:[['태평양','Pacific Ocean',-150,8,1.4],['대서양','Atlantic Ocean',-42,28,1.1],['대서양','Atlantic Ocean',-22,-22,1],['인도양','Indian Ocean',78,-18,1.2],['북극해','Arctic Ocean',-170,79,.9],['남극해','Southern Ocean',-150,-56,.9]],
-  deco:[['whale',-160,-28,110],['whale',95,-38,90],['ship',-178,22,90],['sail',62,-40,60],['dolphin',-125,-12,80],['fish',178,-25,36],['fish',172,-30,28],['fish',66,6,30],['turtle',-150,-50,56],['octo',-110,-42,56],['cloud',-130,48,90],['cloud',120,60,70],['bear',150,79,60],['peng',30,-55,34],['peng',36,-56,28],['dolphin',-38,-8,70],['fish',-30,40,30]].map(([n,lo,la,s])=>{const[x,y]=P(lo,la);return[n,x,y,s]}),
-  blobs:[[-140,10,180],[85,-20,140],[-35,10,110]]},
+  deco:[['whale',-168,-30,110],['whale',95,-38,90],['ship',-118,-30,80],['sail',62,-40,60],['dolphin',-108,6,70],['fish',178,-25,36],['fish',172,-30,28],['fish',66,6,30],['turtle',-140,-48,50],['octo',-110,-42,56],['cloud',-130,48,90],['cloud',120,60,70],['bear',150,79,60],['peng',30,-55,34],['peng',36,-56,28],['dolphin',-38,-8,70],['fish',-30,40,30]].map(([n,lo,la,s])=>{const[x,y]=P(lo,la);return[n,x,y,s]}),
+  blobs:[[-140,10,180],[85,-20,140],[-35,10,110]],plane:[-172,30,250]},
  us:{list:DATA.us.list,box:[-70,0,1110,620],speakHint:'주를 눌러 보세요!',
   sea:[['태평양','Pacific Ocean',-20,330,1.1],['대서양','Atlantic Ocean',985,400,1],['멕시코만','Gulf of Mexico',690,555,.9]],
   deco:[['whale',-40,420,100],['ship',960,500,70],['dolphin',575,600,70],['fish',900,560,30],['cloud',440,20,90],['sail',60,240,60]],
@@ -156,6 +172,7 @@ function build(m){
  lab.innerHTML=M.list.filter(c=>c.ar>=40).map((c,i)=>`<text data-i="${M.list.indexOf(c)}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
  seaLab.innerHTML=M.sea.map(([ko,en,lo,la,s])=>{const[x,y]=m==='world'?P(lo,la):[lo,la];return`<text x="${x}" y="${y}" data-s="${s}"><tspan>${ko}</tspan><tspan class="en" x="${x}" dy="1.1em">${en}</tspan></text>`}).join('');
  deco.innerHTML=M.deco.map(([n,x,y,s])=>`<use href="#${n}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('');
+ if(M.plane){const[x,y]=P(M.plane[0],M.plane[1]),s=M.plane[2];deco.insertAdjacentHTML('beforeend',`<g transform="translate(${x-s/2},${y-s*.33}) scale(${s/200})"><g class="fly">${PLANE}</g></g>`)}
  blobs.innerHTML=M.blobs.map(([lo,la,r])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r}" fill="#d6f2fc"/>`}).join('');
  labEls.length=0;lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
  dotEls.length=0;dots.querySelectorAll('circle').forEach(d=>dotEls.push([d,M.list[+d.dataset.i]]));
