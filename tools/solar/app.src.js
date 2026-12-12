@@ -71,7 +71,7 @@ const BODIES = [
 const BY = Object.fromEntries(BODIES.map(b => [b.id, b]));
 // 영어 음성이 낯선 이름을 잘못 읽지 않도록 소리 나는 대로 적은 철자
 const SAY = {
-  makemake: 'Mah-kay Mah-kay', eris: 'Ee-riss', haumea: 'How-may-uh', ceres: 'Series',
+  makemake: 'Mocky Mocky', eris: 'Eeris', haumea: 'How-may-uh', ceres: 'Series',
   deimos: 'Dye-mus', phobos: 'Foe-bos', io: 'Eye-oh', ganymede: 'Gan-ih-meed', callisto: 'Kuh-liss-toe',
   mimas: 'My-mus', enceladus: 'En-sell-uh-dus', titania: 'Tih-tah-nee-uh', triton: 'Try-tun',
   charon: 'Kair-un', moon: 'The Moon',
