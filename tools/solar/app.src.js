@@ -30,13 +30,13 @@ const BODIES = [
     fact: '바람이 가장 세게 부는 파란 행성이에요.' },
   { id: 'pluto', en: 'Pluto', ko: '명왕성', kind: 'dwarf', r: 0.85, a: 188, e: 0.25, P: 248, inc: 17, spin: -14, tilt: 120, node: 110,
     fact: '얼음으로 된 커다란 하트 무늬가 있어요.' },
-  { id: 'haumea', en: 'Haumea', say: 'How may ah', ko: '하우메아', kind: 'dwarf', r: 0.8, a: 204, e: 0.19, P: 284, inc: 28, spin: 4, tilt: 10, node: 122,
+  { id: 'haumea', en: 'Haumea', ko: '하우메아', kind: 'dwarf', r: 0.8, a: 204, e: 0.19, P: 284, inc: 28, spin: 4, tilt: 10, node: 122,
     shape: [1, 0.44, 0.73], proc: 'haumea',
     fact: '럭비공처럼 길쭉하고 아주 빨리 빙글빙글 돌아요.' },
-  { id: 'makemake', en: 'Makemake', say: 'Mah kay mah kay', ko: '마케마케', kind: 'dwarf', r: 0.75, a: 218, e: 0.16, P: 306, inc: 29, spin: 20, tilt: 10, node: 79,
+  { id: 'makemake', en: 'Makemake', ko: '마케마케', kind: 'dwarf', r: 0.75, a: 218, e: 0.16, P: 306, inc: 29, spin: 20, tilt: 10, node: 79,
     proc: 'makemake',
     fact: '아주 멀리 있는 불그스름한 얼음 왜행성이에요.' },
-  { id: 'eris', en: 'Eris', say: 'Air iss', ko: '에리스', kind: 'dwarf', r: 0.9, a: 232, e: 0.44, P: 559, inc: 44, spin: 40, tilt: 10, node: 36,
+  { id: 'eris', en: 'Eris', ko: '에리스', kind: 'dwarf', r: 0.9, a: 232, e: 0.44, P: 559, inc: 44, spin: 40, tilt: 10, node: 36,
     proc: 'eris',
     fact: '명왕성만큼 크고, 가장 멀리 있는 왜행성 중 하나예요.' },
 
@@ -45,9 +45,9 @@ const BODIES = [
     fact: '지구의 하나뿐인 달이에요. 밤하늘을 밝혀 줘요.' },
   { id: 'phobos', en: 'Phobos', ko: '포보스', kind: 'moon', p: 'mars', r: 0.2, a: 2.2, T: 5,
     fact: '감자처럼 울퉁불퉁하게 생긴 화성의 달이에요.' },
-  { id: 'deimos', en: 'Deimos', say: 'Day mos', ko: '데이모스', kind: 'moon', p: 'mars', r: 0.16, a: 3.1, T: 11,
+  { id: 'deimos', en: 'Deimos', ko: '데이모스', kind: 'moon', p: 'mars', r: 0.16, a: 3.1, T: 11,
     fact: '화성의 더 작고 먼 달이에요.' },
-  { id: 'io', en: 'Io', say: 'Eye oh', ko: '이오', kind: 'moon', p: 'jupiter', r: 0.45, a: 8.6, T: 7,
+  { id: 'io', en: 'Io', ko: '이오', kind: 'moon', p: 'jupiter', r: 0.45, a: 8.6, T: 7,
     fact: '화산이 가장 많은, 노란 피자 같은 달이에요.' },
   { id: 'europa', en: 'Europa', ko: '유로파', kind: 'moon', p: 'jupiter', r: 0.4, a: 10.6, T: 11,
     fact: '두꺼운 얼음 아래에 바다가 숨어 있어요.' },
@@ -55,7 +55,7 @@ const BODIES = [
     fact: '태양계에서 가장 큰 달이에요. 수성보다 커요!' },
   { id: 'callisto', en: 'Callisto', ko: '칼리스토', kind: 'moon', p: 'jupiter', r: 0.56, a: 16.2, T: 30,
     fact: '구덩이(크레이터)가 아주 많은 달이에요.' },
-  { id: 'mimas', en: 'Mimas', say: 'My mass', ko: '미마스', kind: 'moon', p: 'saturn', r: 0.25, a: 12.4, T: 6,
+  { id: 'mimas', en: 'Mimas', ko: '미마스', kind: 'moon', p: 'saturn', r: 0.25, a: 12.4, T: 6,
     fact: '커다란 구덩이 하나가 눈처럼 보이는 달이에요.' },
   { id: 'enceladus', en: 'Enceladus', ko: '엔셀라두스', kind: 'moon', p: 'saturn', r: 0.3, a: 14.4, T: 9,
     fact: '얼음 분수를 하늘로 뿜어 올리는 하얀 달이에요.' },
@@ -65,10 +65,18 @@ const BODIES = [
     fact: '천왕성의 달 중에서 가장 커요.' },
   { id: 'triton', en: 'Triton', ko: '트리톤', kind: 'moon', p: 'neptune', r: 0.45, a: 6.2, T: -13,
     fact: '해왕성 주위를 거꾸로 도는 얼음 달이에요.' },
-  { id: 'charon', en: 'Charon', say: 'Care on', ko: '카론', kind: 'moon', p: 'pluto', r: 0.45, a: 2.3, T: 14,
+  { id: 'charon', en: 'Charon', ko: '카론', kind: 'moon', p: 'pluto', r: 0.45, a: 2.3, T: 14,
     fact: '명왕성과 서로 마주 보며 춤추듯 돌아요.' },
 ];
 const BY = Object.fromEntries(BODIES.map(b => [b.id, b]));
+// 영어 음성이 낯선 이름을 잘못 읽지 않도록 소리 나는 대로 적은 철자
+const SAY = {
+  makemake: 'Mah-kay Mah-kay', eris: 'Ee-riss', haumea: 'How-may-uh', ceres: 'Series',
+  deimos: 'Dye-mus', phobos: 'Foe-bos', io: 'Eye-oh', ganymede: 'Gan-ih-meed', callisto: 'Kuh-liss-toe',
+  mimas: 'My-mus', enceladus: 'En-sell-uh-dus', titania: 'Tih-tah-nee-uh', triton: 'Try-tun',
+  charon: 'Kair-un', moon: 'The Moon',
+};
+for (const id in SAY) BY[id].say = SAY[id];
 BY.venus.tint = [232, 200, 140, 0.72];
 // 명왕성은 카론과 늘 같은 얼굴을 마주 봐요
 BY.pluto.spin = BY.charon.T;
