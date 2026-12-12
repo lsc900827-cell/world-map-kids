@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>세계 나라 탐험</title>
+<meta name="claude:search" content="어린이용 그림 세계지도 앱. 지도에서 나라나 미국의 주를 누르면 작은 창이 떠서 국기와 영어·한국어 이름을 보여주고 영어로 이름을 읽어준다. 손가락으로 확대·축소하고 끌어서 움직일 수 있다. 파스텔 색 나라와 고래, 배가 떠 있는 하늘색 바다로 그려진 키즈 지도.">
+<meta name="theme-color" content="#7fd0f0">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#bfe8f8;--ink:#2b3a55;--k:'Jua',system-ui,sans-serif;--e:'Baloo 2','Jua',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(--ink);font:16px/1.4 var(--k);user-select:none;-webkit-user-select:none;touch-action:none}
+#map{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#map:active{cursor:grabbing}
+.land path{stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .15s}
+.land path.sel{stroke:#2b3a55;stroke-width:3;filter:brightness(1.08)}
+.shadow path{fill:#8fc6dc;stroke:#8fc6dc;stroke-width:6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.dots circle{stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+.dots circle.sel{stroke:#2b3a55;stroke-width:3}
+.lab text{font-family:var(--k);fill:#2b3a55;text-anchor:middle;paint-order:stroke;stroke:#fffdf4;stroke-linejoin:round;pointer-events:none}
+.lab text tspan.en{font-family:var(--e);font-weight:600;fill:#4d5f80}
+.sea text{font-family:var(--k);fill:#3b82c4;text-anchor:middle;pointer-events:none;opacity:.85}
+.sea text tspan.en{font-family:var(--e);font-weight:800;fill:#e0577a}
+.deco{pointer-events:none}
+header{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:none}
+h1{margin:0;font:400 clamp(26px,4.2vw,44px)/1.05 var(--k);letter-spacing:1px;paint-order:stroke;-webkit-text-stroke:0;text-shadow:0 3px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff,0 -2px 0 #fff,0 5px 10px rgba(43,58,85,.18)}
+h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 span:nth-child(5n+3){color:#3fae5a}h1 span:nth-child(5n+4){color:#2f8fd8}h1 span:nth-child(5n){color:#a065d8}
+#home{pointer-events:auto;margin-left:auto;display:flex;align-items:center;gap:4px;border:0;border-radius:999px;background:#fff;color:var(--ink);font:400 20px var(--k);min-height:52px;padding:0 20px 0 12px;box-shadow:0 4px 0 #9bd3ea;cursor:pointer}
+#home svg{width:26px;height:26px}
+#start{position:fixed;inset:0;z-index:5;background:#bfe8f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40'%3E%3Cpath d='M6 20q8-7 16 0t16 0' fill='none' stroke='%23fff' stroke-width='2' opacity='.5' stroke-linecap='round'/%3E%3C/svg%3E");display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#start[hidden]{display:none}
+#start h2{margin:0;font:400 clamp(40px,7vw,72px)/1.05 var(--k);text-shadow:0 4px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 -3px 0 #fff,0 8px 16px rgba(43,58,85,.2)}
+#start h2 span:nth-child(5n+1){color:#f0624d}#start h2 span:nth-child(5n+2){color:#f6a320}#start h2 span:nth-child(5n+3){color:#3fae5a}#start h2 span:nth-child(5n+4){color:#2f8fd8}#start h2 span:nth-child(5n){color:#a065d8}
+#start p{font-size:clamp(20px,2.6vw,28px);margin:10px 0 24px;color:#3b82c4}
+.cards{display:flex;gap:clamp(16px,3vw,36px);flex-wrap:wrap;justify-content:center;width:100%;max-width:1100px}
+.card{flex:1 1 300px;max-width:500px;border:0;border-radius:32px;background:#fff;padding:18px 18px 16px;box-shadow:0 8px 0 #8fc6dc;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .12s}
+.card:active{transform:translateY(6px);box-shadow:0 2px 0 #8fc6dc}
+.card svg{width:100%;aspect-ratio:16/9;border-radius:20px;background:#d6f2fc}
+.card path{stroke:#fff;stroke-width:.6;vector-effect:non-scaling-stroke}
+.card b{font:400 clamp(28px,3.4vw,40px)/1.1 var(--k);color:var(--ink);margin-top:12px}
+.card i{font:800 clamp(18px,2vw,24px)/1 var(--e);font-style:normal;color:#e0577a;margin-top:2px}
+.tabs{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;box-shadow:0 4px 0 #9bd3ea;pointer-events:auto;margin-left:auto}
+.tabs button{font:400 20px var(--k);border:0;border-radius:999px;padding:8px 18px;min-height:48px;background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:#ffd84a;box-shadow:inset 0 -3px 0 #e8b400}
+#zoom{position:fixed;right:14px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#zoom button{width:60px;height:60px;border-radius:50%;border:0;background:#fff;color:var(--ink);box-shadow:0 4px 0 #9bd3ea;cursor:pointer;display:grid;place-items:center}
+#zoom button:active{transform:translateY(3px);box-shadow:0 1px 0 #9bd3ea}
+#zoom svg{width:30px;height:30px}
+#hint{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:10px 18px;font-size:20px;box-shadow:0 4px 0 #9bd3ea;transition:opacity .4s;pointer-events:none}
+#hint.off{opacity:0}
+#pop{position:fixed;width:min(320px,calc(100vw - 24px));background:#fff;border-radius:26px;padding:16px 16px 14px;box-shadow:0 6px 0 rgba(43,58,85,.12),0 14px 34px rgba(43,58,85,.25);text-align:center;transform-origin:50% 100%;animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
+#pop[hidden]{display:none}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+#pop .flag{width:min(200px,60vw);aspect-ratio:3/2;margin:4px auto 10px;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #eef3f8}
+#pop .flag svg{width:100%;height:100%;display:block}
+#pop .flag.shape{box-shadow:none;background:#eaf7fd;display:grid;place-items:center}
+#pop .flag.shape svg{width:88%;height:88%}
+#pop .en{font:800 clamp(26px,3.6vw,34px)/1.05 var(--e);color:#2b3a55}
+#pop .ko{font:400 26px/1.2 var(--k);color:#f0624d;margin-top:4px}
+#pop .row{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#pop button{border:0;border-radius:999px;min-height:52px;font:400 20px var(--k);cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:0 20px}
+#say{background:#2f8fd8;color:#fff;box-shadow:0 4px 0 #1f6fae}
+#say.talk{animation:bob .5s ease-in-out infinite alternate}
+@keyframes bob{to{transform:scale(1.07)}}
+#close{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:0!important;justify-content:center;background:#f1f4f8;color:#6b7a94}
+#say svg{width:26px;height:26px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#3b82c4}
+button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#pop,#say.talk{animation:none}}
+</style>
+</head>
+<body>
+<div id="load">지도를 펼치는 중…</div>
+<div id="start">
+<h2 id="st"></h2>
+<p>어떤 지도로 놀까요?</p>
+<div class="cards">
+<button class="card" id="gw"><svg id="mw" viewBox="0 0 10 10"></svg><b>세계 지도</b><i>World</i></button>
+<button class="card" id="gu"><svg id="mu" viewBox="0 0 10 10"></svg><b>미국 50개 주</b><i>50 States</i></button>
+</div>
+</div>
+<svg id="map" aria-label="세계지도">
+<defs>
+<symbol id="whale" viewBox="0 0 120 80"><path d="M58 8c0-6 6-8 8-2 2-6 9-5 8 1-3 5-7 6-8 10" fill="none" stroke="#7cc6ee" stroke-width="4" stroke-linecap="round"/><path d="M10 48c0-18 20-30 46-30 26 0 42 14 46 26 4-6 12-12 16-10-2 8-6 14-12 18 4 4 8 10 6 14-6 0-12-4-16-8-8 10-22 16-40 16C26 74 10 64 10 48z" fill="#5b8ed8"/><path d="M14 54c10 12 30 16 50 12 10-2 22-8 28-14-14 6-30 8-46 6-14-2-24-4-32-4z" fill="#d8ecff"/><circle cx="34" cy="40" r="4" fill="#24324a"/><circle cx="35.5" cy="38.5" r="1.3" fill="#fff"/><ellipse cx="28" cy="49" rx="5" ry="3" fill="#ff9fbd" opacity=".7"/></symbol>
+<symbol id="ship" viewBox="0 0 120 90"><rect x="44" y="18" width="14" height="22" rx="3" fill="#f0624d"/><rect x="44" y="18" width="14" height="5" fill="#2b3a55"/><path d="M28 36h60v20H28z" fill="#fff" stroke="#2b3a55" stroke-width="3"/><circle cx="42" cy="46" r="4" fill="#7cc6ee"/><circle cx="58" cy="46" r="4" fill="#7cc6ee"/><circle cx="74" cy="46" r="4" fill="#7cc6ee"/><path d="M6 54h108l-14 24H20z" fill="#f0624d" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/><path d="M12 64h96" stroke="#fff" stroke-width="4"/><path d="M0 84q10-6 20 0t20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="10" r="6" fill="#fff" opacity=".9"/><circle cx="76" cy="4" r="4" fill="#fff" opacity=".8"/></symbol>
+<symbol id="sail" viewBox="0 0 100 100"><path d="M50 8v62" stroke="#8a5a2b" stroke-width="4"/><path d="M52 12c22 14 30 36 30 54H52z" fill="#ffd84a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/><path d="M48 22c-14 12-22 28-24 44h24z" fill="#fff" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/><path d="M14 72h72l-10 16H24z" fill="#3fae5a" stroke="#2b3a55" stroke-width="3" stroke-linejoin="round"/><path d="M50 6l14 4-14 4z" fill="#f0624d"/></symbol>
+<symbol id="dolphin" viewBox="0 0 120 70"><path d="M8 50c10-26 40-40 70-36 6-8 14-10 18-8-4 4-6 8-6 12 10 6 18 14 22 24-6-2-12-2-16 0-6-6-14-10-22-10-14 0-26 8-34 18 2-6 0-10-4-12-10 4-20 8-28 12z" fill="#7a9fd6"/><path d="M60 28c8 0 16 4 22 10-10-2-18-2-26 2z" fill="#dbe8ff"/><circle cx="96" cy="32" r="2.8" fill="#24324a"/><path d="M104 40q4 2 6 0" stroke="#24324a" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="fish" viewBox="0 0 60 36"><path d="M6 18C14 4 36 2 46 18 36 34 14 32 6 18z" fill="#ffad5c"/><path d="M44 18l14-12v24z" fill="#ffad5c"/><path d="M22 8v20M30 6v24" stroke="#fff" stroke-width="3" opacity=".7"/><circle cx="14" cy="16" r="2.6" fill="#24324a"/></symbol>
+<symbol id="turtle" viewBox="0 0 90 70"><ellipse cx="18" cy="20" rx="9" ry="5" fill="#8fd17a" transform="rotate(-30 18 20)"/><ellipse cx="18" cy="52" rx="9" ry="5" fill="#8fd17a" transform="rotate(30 18 52)"/><ellipse cx="62" cy="18" rx="9" ry="5" fill="#8fd17a" transform="rotate(30 62 18)"/><ellipse cx="62" cy="54" rx="9" ry="5" fill="#8fd17a" transform="rotate(-30 62 54)"/><circle cx="78" cy="36" r="10" fill="#8fd17a"/><circle cx="82" cy="33" r="2.4" fill="#24324a"/><ellipse cx="42" cy="36" rx="28" ry="22" fill="#3fae5a"/><path d="M42 16v40M22 30h40M24 44h36" stroke="#2f8a45" stroke-width="3"/></symbol>
+<symbol id="cloud" viewBox="0 0 120 60"><path d="M20 52a16 16 0 0 1 2-32 22 22 0 0 1 40-8 18 18 0 0 1 30 10 15 15 0 0 1 8 30z" fill="#fff"/></symbol>
+<symbol id="octo" viewBox="0 0 80 80"><path d="M14 40c0-18 12-30 26-30s26 12 26 30c0 6-2 10-4 12 4 6 8 10 12 10-6 4-12 2-16-4 0 8 2 12 6 16-8 0-12-6-14-12-2 6-4 12-10 14 2-6 2-10 0-14-4 6-10 10-16 8 4-2 6-8 6-12-6 4-12 4-16 0 6 0 10-4 12-8-4-2-12-4-12-10z" fill="#ff9fbd"/><circle cx="32" cy="36" r="4" fill="#24324a"/><circle cx="48" cy="36" r="4" fill="#24324a"/><path d="M34 46q6 5 12 0" stroke="#24324a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="26" cy="22" r="3" fill="#fff" opacity=".6"/></symbol>
+<symbol id="bear" viewBox="0 0 100 70"><ellipse cx="46" cy="42" rx="34" ry="20" fill="#fff" stroke="#9fb8cc" stroke-width="2"/><circle cx="80" cy="30" r="14" fill="#fff" stroke="#9fb8cc" stroke-width="2"/><circle cx="74" cy="17" r="4" fill="#fff" stroke="#9fb8cc" stroke-width="2"/><circle cx="84" cy="27" r="2.4" fill="#24324a"/><circle cx="93" cy="32" r="2.6" fill="#24324a"/><rect x="20" y="54" width="10" height="14" rx="5" fill="#fff" stroke="#9fb8cc" stroke-width="2"/><rect x="56" y="54" width="10" height="14" rx="5" fill="#fff" stroke="#9fb8cc" stroke-width="2"/></symbol>
+<symbol id="peng" viewBox="0 0 50 70"><ellipse cx="25" cy="40" rx="18" ry="26" fill="#2b3a55"/><ellipse cx="25" cy="44" rx="12" ry="20" fill="#fff"/><circle cx="20" cy="28" r="2.4" fill="#24324a"/><circle cx="30" cy="28" r="2.4" fill="#24324a"/><path d="M21 34l4 5 4-5z" fill="#ffad5c"/><ellipse cx="17" cy="66" rx="6" ry="3" fill="#ffad5c"/><ellipse cx="33" cy="66" rx="6" ry="3" fill="#ffad5c"/></symbol>
+<pattern id="wave" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M6 20q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/></pattern>
+</defs>
+<rect id="seaBg" x="-99999" y="-99999" width="199998" height="199998" fill="#bfe8f8"/>
+<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="shadow" id="shadow"></g><g class="land" id="land"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
+</svg>
+<header>
+<h1 id="ttl"></h1>
+<button id="home" aria-label="처음 화면으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>처음으로</button>
+</header>
+<div id="hint">나라를 눌러 보세요!</div>
+<div id="zoom">
+<button id="zi" aria-label="크게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+<button id="zo" aria-label="작게 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
+<button id="zr" aria-label="처음 크기로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></svg></button>
+</div>
+<div id="pop" hidden role="dialog" aria-live="polite">
+<button id="close" aria-label="닫기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div class="flag" id="pf"></div>
+<div class="en" id="pe"></div>
+<div class="ko" id="pk"></div>
+<div class="row"><button id="say"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>다시 듣기</button></div>
+</div>
+<script src="data.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s), NS='http://www.w3.org/2000/svg';
+const svg=$('map'),vp=$('vp'),land=$('land'),dots=$('dots'),lab=$('lab'),shadow=$('shadow'),deco=$('deco'),seaLab=$('seaLab'),blobs=$('blobs'),pop=$('pop');
+const FILL=['#b6dc4a','#ffe15a','#ffad5c','#ff9fbd','#63cfc0','#f9c79c'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('ttl').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
+
+// projection matching build script (Pacific-centred Natural Earth)
+const R=Math.PI/180,C=155,S=330;
+function P(lon,lat){let l=((lon-C)%360+540)%360-180;const l2=l*R,p=lat*R,p2=p*p,p4=p2*p2;
+ return[S*l2*(0.8707-0.131979*p2+p4*(-0.013791+p4*(0.003971*p2-0.001529*p4))),-S*p*(1.007226+p2*(0.015085+p4*(-0.044475+0.028874*p2-0.005916*p4)))]}
+
+const MODES={
+ world:{list:DATA.world.list,box:DATA.world.box,speakHint:'나라를 눌러 보세요!',
+  sea:[['태평양','Pacific Ocean',-150,8,1.4],['대서양','Atlantic Ocean',-42,28,1.1],['대서양','Atlantic Ocean',-22,-22,1],['인도양','Indian Ocean',78,-18,1.2],['북극해','Arctic Ocean',-170,79,.9],['남극해','Southern Ocean',-150,-56,.9]],
+  deco:[['whale',-160,-28,110],['whale',95,-38,90],['ship',-178,22,90],['sail',62,-40,60],['dolphin',-125,-12,80],['fish',178,-25,36],['fish',172,-30,28],['fish',66,6,30],['turtle',-150,-50,56],['octo',-110,-42,56],['cloud',-130,48,90],['cloud',120,60,70],['bear',150,79,60],['peng',30,-55,34],['peng',36,-56,28],['dolphin',-38,-8,70],['fish',-30,40,30]].map(([n,lo,la,s])=>{const[x,y]=P(lo,la);return[n,x,y,s]}),
+  blobs:[[-140,10,180],[85,-20,140],[-35,10,110]]},
+ us:{list:DATA.us.list,box:[-70,0,1110,620],speakHint:'주를 눌러 보세요!',
+  sea:[['태평양','Pacific Ocean',-20,330,1.1],['대서양','Atlantic Ocean',985,400,1],['멕시코만','Gulf of Mexico',690,555,.9]],
+  deco:[['whale',-40,420,100],['ship',960,500,70],['dolphin',575,600,70],['fish',900,560,30],['cloud',440,20,90],['sail',60,240,60]],
+  blobs:[]}
+};
+let mode='world',M,sel=null,first=true;
+let k=1,tx=0,ty=0,kmin=1,W=0,H=0;
+const labEls=[],dotEls=[];
+
+function build(m){
+ M=MODES[m];mode=m;$('ttl').innerHTML=[...(m==='world'?'세계 지도':'미국 50개 주')].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
+ land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('');
+ shadow.innerHTML=M.list.map(c=>c.d&&c.ar>40?`<path d="${c.d}"/>`:'').join('');
+ dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${FILL[c.c||0]}"/>`:'').join('');
+ lab.innerHTML=M.list.map((c,i)=>`<text data-i="${i}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
+ seaLab.innerHTML=M.sea.map(([ko,en,lo,la,s])=>{const[x,y]=m==='world'?P(lo,la):[lo,la];return`<text x="${x}" y="${y}" data-s="${s}"><tspan>${ko}</tspan><tspan class="en" x="${x}" dy="1.1em">${en}</tspan></text>`}).join('');
+ deco.innerHTML=M.deco.map(([n,x,y,s])=>`<use href="#${n}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('');
+ blobs.innerHTML=M.blobs.map(([lo,la,r])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r}" fill="#d6f2fc"/>`}).join('');
+ labEls.length=0;lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
+ dotEls.length=0;dots.querySelectorAll('circle').forEach(d=>dotEls.push([d,M.list[+d.dataset.i]]));
+ $('hint').textContent=M.speakHint;
+ svg.setAttribute('aria-label',m==='world'?'세계지도':'미국 지도');
+ fit();
+}
+function fit(){
+ W=innerWidth;H=innerHeight;const[bx,by,bw,bh]=M.box;
+ const top=70;kmin=Math.min(W/bw,(H-top)/bh)*0.95;k=kmin;
+ tx=(W-bw*k)/2-bx*k;ty=top+(H-top-bh*k)/2-by*k;apply();
+}
+function clamp(){
+ const[bx,by,bw,bh]=M.box,m=60;
+ const sw=bw*k,sh=bh*k;
+ if(sw<=W)tx=(W-sw)/2-bx*k;else tx=Math.min(m-bx*k,Math.max(W-m-(bx+bw)*k,tx));
+ if(sh<=H-70)ty=70+(H-70-sh)/2-by*k;else ty=Math.min(70+m-by*k,Math.max(H-m-(by+bh)*k,ty));
+}
+let raf=0;
+function apply(){clamp();vp.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);if(!raf)raf=requestAnimationFrame(labels);}
+function labels(){
+ raf=0;
+ for(const[t,c,ko,en] of labEls){
+  const side=Math.sqrt(c.ar)*k;
+  let fs=Math.max(12,Math.min(24,side/6));
+  const show=c.ar>=40?side>c.ko.length*fs*0.9+8:k/kmin>4;
+  if(!show){t.style.display='none';continue}
+  t.style.display='';
+  if(c.ar<40){fs=13;t.setAttribute('y',c.y-9/k)}
+  t.setAttribute('font-size',fs/k);t.setAttribute('stroke-width',4/k);
+  en.style.display=(c.ar<40||side>c.en.length*fs*0.45+20&&fs>=13)?'':'none';
+  en.setAttribute('font-size',fs*0.62/k);
+ }
+ shadow.setAttribute('transform',`translate(0,${4/k})`);
+ for(const[d,c] of dotEls){d.setAttribute('r',(c===sel?9:6.5)/k)}
+ for(const t of seaLab.children){const s=+t.dataset.s;t.setAttribute('font-size',Math.max(14,Math.min(30,22*s*Math.sqrt(k/kmin)))/k)}
+ seaLab.style.display='';
+}
+
+// --- gestures
+const pts=new Map();let moved=false,start=null,pinch=null;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===1){moved=false;start={x:e.clientX,y:e.clientY,tx,ty,target:e.target}}
+ if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k,tx,ty,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2};moved=true}
+});
+svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pts.size===2&&pinch){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;
+  const nk=Math.max(kmin,Math.min(kmin*30,pinch.k*d/pinch.d));const mx=(pinch.cx-pinch.tx)/pinch.k,my=(pinch.cy-pinch.ty)/pinch.k;
+  k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place();return}
+ if(pts.size===1&&start){const dx=e.clientX-start.x,dy=e.clientY-start.y;if(!moved&&Math.hypot(dx,dy)>10)moved=true;if(moved){tx=start.tx+dx;ty=start.ty+dy;apply();place()}}
+});
+function up(e){if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+ if(pts.size===1){const[p]=pts.values();start={x:p.x,y:p.y,tx,ty};pinch=null}
+ if(pts.size===0){if(!moved&&start)tap(e);start=null;pinch=null}}
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(!pts.size){start=null;pinch=null}});
+svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0018))},{passive:false});
+function zoomAt(cx,cy,f){const nk=Math.max(kmin,Math.min(kmin*30,k*f));const mx=(cx-tx)/k,my=(cy-ty)/k;k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place()}
+let anim=0;
+function zoomAnim(f){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math.min(kmin*30,k*f)),cx=W/2,cy=H/2,mx=(cx-tx)/k,my=(cy-ty)/k,t0=performance.now();
+ const step=t=>{const p=Math.min(1,(t-t0)/250),e=1-(1-p)**3;k=k0+(k1-k0)*e;tx=cx-mx*k;ty=cy-my*k;apply();place();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+$('zi').onclick=()=>zoomAnim(1.8);$('zo').onclick=()=>zoomAnim(1/1.8);$('zr').onclick=()=>{fit();close()};
+
+function tap(e){
+ const el=document.elementFromPoint(e.clientX,e.clientY);const hit=el&&el.closest('[data-i]');
+ if(!hit||hit.closest('#lab')){close();return}
+ open(M.list[+hit.dataset.i],e.clientX,e.clientY);
+}
+let anchor=null;
+function open(c,x,y){
+ document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));sel=c;
+ const i=M.list.indexOf(c);land.querySelector(`[data-i="${i}"]`)?.classList.add('sel');dots.querySelector(`[data-i="${i}"]`)?.classList.add('sel');
+ const p=land.querySelector(`[data-i="${i}"]`);if(p)land.appendChild(p);
+ const f=$('pf');
+ if(mode==='world'){f.className='flag';f.innerHTML=DATA.flags[c.a2]||''}
+ else{f.className='flag shape';const b=p.getBBox(),pad=6;f.innerHTML=`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}"><path d="${c.d}" fill="${FILL[c.c]}" stroke="#2b3a55" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+ $('pe').textContent=c.en;$('pk').textContent=c.ko;
+ pop.hidden=false;pop.style.animation='none';pop.offsetWidth;pop.style.animation='';
+ anchor={mx:(x-tx)/k,my:(y-ty)/k};place();
+ labels();say(c.en);$('hint').classList.add('off');
+}
+function place(){
+ if(pop.hidden||!anchor)return;
+ const x=anchor.mx*k+tx,y=anchor.my*k+ty,pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let left=Math.min(W-pw-12,Math.max(12,x-pw/2));let top=y-ph-24;
+ if(top<70)top=Math.min(H-ph-12,y+24);
+ pop.style.left=left+'px';pop.style.top=Math.max(12,top)+'px';
+}
+function close(){pop.hidden=true;sel=null;document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
+$('close').onclick=close;
+$('say').onclick=()=>sel&&say(sel.en);
+
+// --- speech (English)
+let voice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=vs.find(v=>/google|samantha/i.test(v.name))||vs[0]||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang))||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){
+ if(!('speechSynthesis' in window))return;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.1;
+ const b=$('say');u.onstart=()=>b.classList.add('talk');u.onend=u.onerror=()=>b.classList.remove('talk');
+ speechSynthesis.speak(u);
+}
+
+function go(m){$('start').hidden=true;build(m);$('hint').classList.remove('off')}
+$('gw').onclick=()=>go('world');$('gu').onclick=()=>go('us');
+$('home').onclick=()=>{close();$('start').hidden=false};
+$('st').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
+function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('')}
+mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);
+addEventListener('resize',()=>{if(!M)return;const r=k/kmin;fit();if(r>1){zoomAt(W/2,H/2,r)}});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+$('load').remove();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic|usercontent/.test(location.hostname)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
