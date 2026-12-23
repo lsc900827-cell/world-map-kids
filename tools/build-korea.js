@@ -6,19 +6,18 @@
 const M='/tmp/mapdata/node_modules/',fs=require('fs');
 const topo=require(M+'topojson-client'),simp=require(M+'topojson-simplify'),polylabel=require(M+'polylabel');
 
-// 도: 코드 앞 두 자리 → [지도 이름, 정식 이름, 진한 색(시), 연한 색(군 지역), 설명]
+// 도: 코드 앞 두 자리 → [지도 이름, 정식 이름, 색 번호, 설명]
 const PROV={
- 31:['경기도','경기도','#8fd35c','#dcf2c6','서울을 빙 둘러싸고 있어요. 우리나라에서 사람이 가장 많이 사는 도예요.'],
- 32:['강원도','강원특별자치도','#5ccfc0','#cdf1ec','높은 산이 많고 동쪽에는 푸른 바다가 있어요. 정식 이름은 강원특별자치도예요.'],
- 33:['충청북도','충청북도','#ffd84a','#fff3bd','우리나라에서 하나뿐인 바다가 없는 도예요.'],
- 34:['충청남도','충청남도','#ffad5c','#ffe3c4','서쪽 바다에 넓은 갯벌이 있고, 옛날 백제의 보물이 많아요.'],
- 35:['전북','전북특별자치도','#ff9fbd','#ffdfe9','넓은 들판에서 쌀이 많이 나요. 예전에는 전라북도라고 불렀어요.'],
- 36:['전남광주','전남광주통합특별시','#8fd35c','#dcf2c6','2026년에 광주와 전라남도가 하나로 합쳐졌어요. 섬이 아주 많아요.'],
- 37:['경상북도','경상북도','#c3a0ee','#e9dcfa','동쪽 바다 끝에 있는 울릉도와 독도도 경상북도예요.'],
- 38:['경상남도','경상남도','#79bdf0','#d3e9fb','남쪽 바다에 예쁜 섬이 많아요.'],
- 39:['제주도','제주특별자치도','#ffad5c','#ffe3c4','']
+ 31:['경기도','경기도',0,'서울을 빙 둘러싸고 있어요. 우리나라에서 사람이 가장 많이 사는 도예요.'],
+ 32:['강원도','강원특별자치도',4,'높은 산이 많고 동쪽에는 푸른 바다가 있어요. 정식 이름은 강원특별자치도예요.'],
+ 33:['충청북도','충청북도',1,'우리나라에서 하나뿐인 바다가 없는 도예요.'],
+ 34:['충청남도','충청남도',2,'서쪽 바다에 넓은 갯벌이 있고, 옛날 백제의 보물이 많아요.'],
+ 35:['전북','전북특별자치도',3,'넓은 들판에서 쌀이 많이 나요. 예전에는 전라북도라고 불렀어요.'],
+ 36:['전남광주','전남광주통합특별시',0,'2026년에 광주와 전라남도가 하나로 합쳐졌어요. 섬이 아주 많아요.'],
+ 37:['경상북도','경상북도',5,'동쪽 바다 끝에 있는 울릉도와 독도도 경상북도예요.'],
+ 38:['경상남도','경상남도',4,'남쪽 바다에 예쁜 섬이 많아요.'],
+ 39:['제주도','제주특별자치도',2,'우리나라에서 가장 큰 섬이에요. 한가운데에 한라산이 있어요.'],
 };
-const METRO='#ff8f80';
 // 특별시·광역시·특별자치시: 구와 군을 모두 합쳐 하나로
 const METROS={
  11:['서울','서울특별시','우리나라의 수도예요. 한강이 흐르고 경복궁과 남산타워가 있어요.'],
@@ -55,7 +54,8 @@ const areaOf=r=>{let a=0;for(let i=0;i<r.length-1;i++)a+=r[i][0]*r[i+1][1]-r[i+1
 function polys(geom,min){const ps=geom.type==='Polygon'?[geom.coordinates]:geom.coordinates;
  return ps.map(p=>p.map(r=>r.map(P))).map(p=>[p,areaOf(p[0])]).filter(q=>q[1]>min).sort((a,b)=>b[1]-a[1])}
 const path=ps=>ps.map(q=>q[0].filter((r,i)=>r.length>=4&&(!i||areaOf(r)>.05)).map(rp).join('')).join('');
-function item(gs,o,min=.12){const ps=polys(topo.merge(t,gs),min);const[x,y]=polylabel(ps[0][0],.05);
+const ISLET=1; // 이보다 작은 섬은 점처럼 지저분해 보여서 그리지 않아요
+function item(gs,o,min=ISLET){const ps=polys(topo.merge(t,gs),min);const[x,y]=polylabel(ps[0][0],.05);
  return{...o,d:path(ps),x:r2(x),y:r2(y),ar:Math.max(1,Math.round(ps.reduce((a,q)=>a+q[1],0)))}}
 
 const groups=new Map(),add=(k,g)=>groups.has(k)?groups.get(k).push(g):groups.set(k,[g]);
@@ -70,30 +70,27 @@ for(const g of all){
  if(METROS[p]){add('m'+p,g);continue}
  if(p==='24'){add('gwangju',g);(provAll[36]??=[]).push(g);continue} // 2026년 7월 전남과 통합
  (provAll[p]??=[]).push(g);
- if(name.endsWith('군'))add('p'+p,g);else add('c'+p+name.match(/^.+?시/)[0],g);
+ if(name.endsWith('군'))continue;else add('c'+p+name.match(/^.+?시/)[0],g);
 }
-const lands=[],cities=[];
-for(const[k,gs]of groups){
- if(k[0]==='p'){const p=k.slice(1),[ko,full,,light,t1]=PROV[p];
-  const whole=polys(topo.merge(t,provAll[p]),.02);
-  lands.push(item(gs,{ko:full==='강원특별자치도'?'강원도':full,lb:ko,f:light,t:t1,land:1,all:path(whole)},.02))}
- else if(k[0]==='m'){const p=k.slice(1),[lb,ko,t1]=METROS[p];cities.push(item(gs,{ko,lb,f:METRO,t:t1,big:1}))}
- else if(k==='gwangju')cities.push(item(gs,{ko:'광주',in:'전남광주통합특별시',f:METRO,t:DESC['광주'],big:1}));
- else if(k==='songdo')cities.push(item(gs,{ko:'송도국제도시',lb:'송도',in:'인천광역시',f:'#ffc04d',t:DESC['송도국제도시']}));
- else{const p=k.slice(1,3),ko=k.slice(3),[lb,full,strong]=PROV[p];cities.push(item(gs,{ko,lb:ko.slice(0,-1),in:p==='36'?full:lb==='전북'?full:lb,f:strong,t:DESC[ko]}))}
-}
+// 축소했을 때 보이는 도 9곳
+const dos=Object.keys(provAll).map(p=>{const[lb,full,c,t1]=PROV[p];return item(provAll[p],{ko:p==='32'||p==='39'?lb:full,lb,c,t:t1,do:1})});
+// 확대했을 때 보이는 시. 이웃한 도시끼리 색이 겹치지 않게 색 번호를 정해요
+const keys=[...groups.keys()],nb=topo.neighbors(keys.map(k=>topo.mergeArcs(t,groups.get(k)))),col=[];
+keys.map((k,i)=>i).sort((a,b)=>nb[b].length-nb[a].length).forEach((i,n)=>{const used=new Set(nb[i].map(j=>col[j]));for(let j=0;j<6;j++){const c=(n*5+j)%6;if(!used.has(c)){col[i]=c;break}}if(col[i]===undefined)throw Error('색 부족')});
+const cities=keys.map((k,i)=>{const gs=groups.get(k),c=col[i];
+ if(k[0]==='m'){const[lb,ko,t1]=METROS[k.slice(1)];return item(gs,{ko,lb,c,t:t1,big:1})}
+ if(k==='gwangju')return item(gs,{ko:'광주',in:'전남광주통합특별시',c,t:DESC['광주'],big:1});
+ if(k==='songdo')return item(gs,{ko:'송도국제도시',lb:'송도',in:'인천광역시',c,t:DESC['송도국제도시']},.02);
+ const ko=k.slice(3),[lb,full]=PROV[k.slice(1,3)];return item(gs,{ko,lb:ko.slice(0,-1),in:lb==='강원도'||lb==='제주도'?lb:full,c,t:DESC[ko]})});
+const land=path(polys(topo.merge(t,all),ISLET)); // 나라 전체 모양: 이름 없는 바탕 땅
 for(const c of cities)if(!c.t)throw Error('설명 없음: '+c.ko);
 const used=new Set(cities.map(c=>c.ko));for(const n in DESC)if(!used.has(n))throw Error('쓰이지 않은 설명: '+n);
-// 도 경계선
-const provOf=new Map();for(const[k,gs]of groups)for(const g of gs)provOf.set(g,k[0]==='c'||k[0]==='p'?k.slice(1,3):k==='gwangju'?'36':k==='songdo'?'23':k.slice(1));
-const mesh=topo.mesh(t,t.objects[key],(a,b)=>a!==b&&provOf.get(a)!==provOf.get(b));
-const border=mesh.coordinates.map(l=>l.map(P).map(([x,y],i)=>(i?'L':'M')+r2(x)+','+r2(y)).join('')).join('');
 // 이웃 나라 땅 (누를 수 없는 배경)
 const w=require(M+'world-atlas/countries-10m.json');
 const near=w.objects.countries.geometries.filter(g=>['408','392'].includes(g.id)).map(g=>{
  const ps=polys(topo.feature(w,g).geometry,.3).filter(([p])=>p[0].some(([x,y])=>x>-900&&x<900&&y>-900&&y<900));return path(ps.map(([p,a])=>[[p[0]],a]))}).join('');
 const at=(lo,la)=>P([lo,la]).map(r2);
-process.stdout.write('// tools/build-korea.js 로 만든 파일이에요. 지도 원자료: 통계청 SGIS (공공누리 제1유형), Natural Earth\nDATA.kr='+JSON.stringify({list:[...lands,...cities],border,near,dokdo:at(131.867,37.241),
- marks:[['제주도',...at(126.55,33.68)],['울릉도',...at(130.87,37.66)],['독도',...at(131.87,37.36)],['북한',...at(127.0,38.85),1],['일본',...at(131.2,33.6),1]]})+';\n');
-console.error('도',lands.length,'도시',cities.length,cities.map(c=>c.ko+c.ar).join(' '));
+process.stdout.write('// tools/build-korea.js 로 만든 파일이에요. 지도 원자료: 통계청 SGIS (공공누리 제1유형), Natural Earth\nDATA.kr='+JSON.stringify({list:[...dos,...cities],land,near,dokdo:at(131.867,37.241),
+ marks:[['울릉도',...at(130.87,37.66)],['독도',...at(131.87,37.36)],['북한',...at(127.0,38.85),1],['일본',...at(131.2,33.6),1]]})+';\n');
+console.error('도',dos.length,'도시',cities.length,cities.map(c=>c.ko+c.ar).join(' '));
 let m=[1e9,1e9,-1e9,-1e9];for(const g of all)for(const[p]of polys(topo.feature(t,g).geometry,0))for(const[x,y]of p[0]){m=[Math.min(m[0],x),Math.min(m[1],y),Math.max(m[2],x),Math.max(m[3],y)]}console.error(m);
