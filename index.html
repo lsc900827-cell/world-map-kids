@@ -27,11 +27,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 .lab text tspan.en{font-family:var(--e);font-weight:600;fill:#4d5f80}
 .sea text{font-family:var(--k);fill:#3b82c4;text-anchor:middle;pointer-events:none;opacity:.85}
 .sea text tspan.en{font-family:var(--e);font-weight:800;fill:#e0577a}
-.near,.bord,.whole{pointer-events:none}
-.near path{fill:#e9ecdf;stroke:#d3dac6;stroke-width:1.5;vector-effect:non-scaling-stroke}
-.bord path{fill:none;stroke:#6d7fa3;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:.75}
-.whole path{fill:#ffd400;fill-opacity:.28;stroke:#2b3a55;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.lab text.pv{fill:#5b4a9c;font-size:16px}.lab text.nb{fill:#8b94a3}.lab text.mk{fill:#3b82c4}
+.near,.plain{pointer-events:none}
+.near path{fill:#dbe5dc;stroke:#c9d6cb;stroke-width:1;vector-effect:non-scaling-stroke}
+.plain path{fill:#fffaea;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke}
+.plain circle{fill:#fffaea;stroke:#8fc6dc;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.lv-do .si,.lv-si .do{display:none}
+.lab text.nb{fill:#8b94a3}.lab text.mk{fill:#3b82c4}
 .deco{pointer-events:none}
 .fly{animation:fly 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 .prop{animation:prop .18s linear infinite;transform-box:fill-box;transform-origin:center}
@@ -63,6 +64,7 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 #zoom svg{width:30px;height:30px}
 #hint{position:fixed;left:14px;bottom:max(14px,env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:10px 18px;font-size:20px;box-shadow:0 4px 0 #9bd3ea;transition:opacity .4s;pointer-events:none}
 #hint.off{opacity:0}
+#hint{max-width:calc(100vw - 104px);word-break:keep-all}
 #pop{position:fixed;width:min(320px,calc(100vw - 24px));background:#fff;border-radius:26px;padding:16px 16px 14px;box-shadow:0 6px 0 rgba(43,58,85,.12),0 14px 34px rgba(43,58,85,.25);text-align:center;transform-origin:50% 100%;animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
 #pop[hidden]{display:none}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
@@ -86,6 +88,8 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 /* 가로 화면: 카드 5장을 3장 + 2장으로 놓아 한눈에 보이게 */
 @media (orientation:landscape) and (min-width:700px){.cards{gap:24px;max-width:calc(114vh + 50px)}.card{flex:0 1 38vh;padding:min(18px,2vh)}.card b{font-size:min(34px,4.4vh);white-space:nowrap;margin-top:min(12px,1.2vh)}.card i{font-size:min(22px,2.8vh)}#start p{margin:min(10px,1vh) 0 min(24px,2.4vh)}#start h2{font-size:min(72px,8vh)}}
+@media (orientation:portrait) and (max-width:700px){.cards{gap:16px 12px}.card{flex:0 1 calc(50% - 6px);border-radius:24px;padding:10px 10px 12px}.card b{font-size:22px;margin-top:8px}.card i{font-size:16px}}
+#start{overflow-y:auto;touch-action:pan-y;justify-content:safe center}
 @media (prefers-reduced-motion:reduce){#pop,#say.talk,.fly,.prop{animation:none}}
 </style>
 </head>
@@ -117,7 +121,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <pattern id="wave" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M6 20q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/></pattern>
 </defs>
 <rect id="seaBg" x="-99999" y="-99999" width="199998" height="199998" fill="#bfe8f8"/>
-<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="near" id="near"></g><g class="shadow" id="shadow"></g><g class="hit" id="hit"></g><g class="land" id="land"></g><g class="bord" id="bord"></g><g class="whole" id="whole"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
+<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="near" id="near"></g><g class="shadow" id="shadow"></g><g class="hit" id="hit"></g><g class="plain" id="plain"></g><g class="land" id="land"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
 </svg>
 <header>
 <h1 id="ttl"></h1>
@@ -174,7 +178,7 @@ const MODES={
   sea:[['태평양','Pacific Ocean',-20,330,1.1],['대서양','Atlantic Ocean',985,400,1],['멕시코만','Gulf of Mexico',690,555,.9]],
   deco:[['whale',-40,420,100],['ship',960,500,70],['dolphin',575,600,70],['fish',900,560,30],['cloud',440,20,90],['sail',60,240,60]],
   blobs:[]},
- kr:{list:DATA.kr.list,box:[-240,-215,485,452],speakHint:'도시를 눌러 보세요!',ko:true,
+ kr:{list:DATA.kr.list,box:[-240,-215,485,452],tall:[-172,-212,310,446],speakHint:'도를 눌러 보세요! 확대하면 도시가 보여요',ko:true,
   sea:[['동해','',130,-60,1.1],['서해','',-190,-20,1.1],['남해','',30,175,.9]],
   deco:[['whale',150,40,46],['ship',-205,70,34],['dolphin',120,150,32],['fish',-170,130,16],['fish',-160,138,13],['sail',-20,190,24],['turtle',-215,-110,24],['octo',205,-70,26],['cloud',60,-190,40]],
   blobs:[]}
@@ -185,28 +189,37 @@ const SAY={CD:'D R Congo'};
 let k=1,tx=0,ty=0,kmin=1,W=0,H=0;
 const labEls=[],dotEls=[];
 
-const fillOf=c=>c.f||FILL[c.c||0];
 // 한국 지도 이름표: 앞에 있는 것일수록 먼저 자리를 잡고, 겹치는 것은 확대하면 나타나요
 const krl=DATA.kr.list,KRLAB=[
  ...krl.filter(c=>c.big).map(c=>({t:c.lb||c.ko,x:c.x,y:c.y,cls:'',s:17})),
- ...krl.filter(c=>c.land).map(c=>({t:c.lb,x:c.x,y:c.y,cls:'pv',s:19})),
+ ...krl.filter(c=>c.do).map(c=>({t:c.lb,x:c.x,y:c.y,cls:'',s:19,lv:'do'})),
  ...DATA.kr.marks.map(([t,x,y,n])=>({t,x,y,cls:n?'nb':'mk',s:16})),
- ...krl.filter(c=>!c.big&&!c.land).sort((a,b)=>b.ar-a.ar).map(c=>({t:c.lb||c.ko,full:c.ko,x:c.x,y:c.y,cls:'',s:14,ar:c.ar}))];
+ ...krl.filter(c=>c.lb==='송도').map(c=>({t:c.lb,x:c.x,y:c.y,cls:'',s:14,left:1})), // 작아서 왼쪽 바다에 이름을 써요
+ ...krl.filter(c=>!c.big&&!c.do&&c.lb!=='송도').sort((a,b)=>b.ar-a.ar).map(c=>({t:c.lb||c.ko,full:c.ko,x:c.x,y:c.y,cls:'',s:14,ar:c.ar}))];
+let lv=''; // 축소하면 도(do)만, 확대하면 시(si)만 보여요
+function level(){
+ const n=M.ko?(k<kmin*1.6?'do':'si'):'';if(n===lv)return;lv=n;
+ svg.classList.toggle('lv-do',n==='do');svg.classList.toggle('lv-si',n==='si');if(!n)return;
+ if(sel)close();$('hint').textContent=n==='do'?'도를 눌러 보세요! 확대하면 도시가 보여요':'도시를 눌러 보세요!';$('hint').classList.remove('off');
+}
 function krLabels(){
- const placed=[],z=Math.min(1.5,Math.sqrt(k/kmin));
+ const placed=[],z=Math.min(1.5,Math.sqrt(k/kmin))*(Math.min(W,H)<500?.82:1);
+ $('dokdo').setAttribute('r',4/k);
  KRLAB.forEach((l,i)=>{const e=lab.children[i],fs=Math.min(26,l.s*z);
-  const t=l.full&&Math.sqrt(l.ar)*k>l.full.length*fs+10?l.full:l.t,w=t.length*fs*.92+4,h=fs*1.1,x=l.x*k+tx,y=l.y*k+ty;
-  const b=[x-w/2,y-h/2,x+w/2,y+h/2],hide=(l.ar&&Math.sqrt(l.ar)*k<14)||placed.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]);
+  const t=l.full&&Math.sqrt(l.ar)*k>l.full.length*fs+10?l.full:l.t,w=t.length*fs*.92+4,h=fs*1.1,x=l.x*k+tx-(l.left?w/2+4+1.6*k:0),y=l.y*k+ty;
+  const b=[x-w/2,y-h/2,x+w/2,y+h/2],hide=(l.lv||l.cls||'si')!==(l.cls||lv)||(l.ar&&Math.sqrt(l.ar)*k*1.25<w)||placed.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]);
   e.style.display=hide?'none':'';if(hide)return;placed.push(b);
-  if(e.textContent!==t)e.textContent=t;e.style.fontSize=fs/k+'px';e.setAttribute('stroke-width',4/k);e.setAttribute('dy',fs*.35/k)});
+  if(e.textContent!==t)e.textContent=t;e.setAttribute('x',(x-tx)/k);e.style.fontSize=fs/k+'px';e.setAttribute('stroke-width',4/k);e.setAttribute('dy',fs*.35/k)});
 }
 function build(m){
  M=MODES[m];mode=m;$('ttl').innerHTML=[...({world:'세계 지도',us:'미국 50개 주',kr:'한국 지도'}[m])].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
- land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" d="${c.d}" fill="${fillOf(c)}"/>`:'').join('');
+ land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" class="${M.ko?(c.do?'do':'si'):''}" d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('');
  shadow.innerHTML=M.list.map(c=>c.d&&c.ar>40?`<path d="${c.d}"/>`:'').join('');
- hit.innerHTML=M.list.map((c,i)=>c.d&&c.ar<40?`<path data-i="${i}" d="${c.d}"/>`:'').join('');
- dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${fillOf(c)}"/>`:'').join('');
- $('near').innerHTML=M.ko?`<path d="${DATA.kr.near}"/>`:'';$('bord').innerHTML=M.ko?`<path d="${DATA.kr.border}"/>`:'';$('whole').innerHTML='';
+ hit.innerHTML=M.list.map((c,i)=>c.d&&c.ar<40?`<path data-i="${i}" class="${M.ko?'si':''}" d="${c.d}"/>`:'').join('');
+ dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${FILL[c.c||0]}"/>`:'').join('');
+ $('near').innerHTML=M.ko?`<path d="${DATA.kr.near}"/>`:'';
+ $('plain').innerHTML=M.ko?`<path d="${DATA.kr.land}"/><circle id="dokdo" cx="${DATA.kr.dokdo[0]}" cy="${DATA.kr.dokdo[1]}"/>`:'';
+ if(M.ko){dots.innerHTML='';shadow.innerHTML=`<path d="${DATA.kr.land}"/>`}
  if(M.ko)lab.innerHTML=KRLAB.map(l=>`<text class="${l.cls}" x="${l.x}" y="${l.y}">${l.t}</text>`).join('');
  else lab.innerHTML=M.list.filter(c=>c.ar>=40).map((c,i)=>`<text data-i="${M.list.indexOf(c)}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
  seaLab.innerHTML=M.sea.map(([ko,en,lo,la,s])=>{const[x,y]=m==='world'?P(lo,la):[lo,la];return`<text x="${x}" y="${y}" data-s="${s}"><tspan>${ko}</tspan><tspan class="en" x="${x}" dy="1.1em">${en}</tspan></text>`}).join('');
@@ -215,15 +228,12 @@ function build(m){
  blobs.innerHTML=M.blobs.map(([lo,la,r])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r}" fill="#d6f2fc"/>`}).join('');
  labEls.length=0;if(!M.ko)lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
  dotEls.length=0;dots.querySelectorAll('circle').forEach(d=>dotEls.push([d,M.list[+d.dataset.i]]));
- if(M.ko){ // 독도는 아주 작아서 멀리서도 보이게 점을 찍어요 (누르면 경상북도)
-  const gb=M.list.findIndex(c=>c.ko==='경상북도'),[x,y]=DATA.kr.dokdo;dots.insertAdjacentHTML('beforeend',`<circle data-i="${gb}" cx="${x}" cy="${y}" r="5" fill="#c3a0ee"/>`);dotEls.push([dots.lastChild,{ar:1}]);
- }
  $('hint').textContent=M.speakHint;
  svg.setAttribute('aria-label',{world:'세계지도',us:'미국 지도',kr:'한국 지도'}[m]);
  fit();
 }
 function fit(){
- W=innerWidth;H=innerHeight;const[bx,by,bw,bh]=M.box;
+ W=innerWidth;H=innerHeight;const[bx,by,bw,bh]=H>W&&M.tall||M.box; // 세로 화면에서는 육지를 크게
  const top=70;kmin=Math.min(W/bw,(H-top)/bh)*0.95;k=kmin;
  tx=(W-bw*k)/2-bx*k;ty=top+(H-top-bh*k)/2-by*k;apply();
 }
@@ -236,7 +246,7 @@ function clamp(){
 let raf=0;
 function apply(){clamp();vp.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);if(!raf)raf=requestAnimationFrame(labels);}
 function labels(){
- raf=0;if(M.ko)krLabels();
+ raf=0;level();if(M.ko)krLabels();
  for(const[t,c,ko,en] of labEls){
   const side=Math.sqrt(c.ar)*k;
   let fs=Math.max(12,Math.min(24,side/6));
@@ -272,15 +282,16 @@ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',e=>{pt
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0018))},{passive:false});
 function zoomAt(cx,cy,f){const nk=Math.max(kmin,Math.min(kmin*60,k*f));const mx=(cx-tx)/k,my=(cy-ty)/k;k=nk;tx=cx-mx*k;ty=cy-my*k;apply();place()}
 let anim=0;
-function zoomAnim(f){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math.min(kmin*60,k*f)),cx=W/2,cy=H/2,mx=(cx-tx)/k,my=(cy-ty)/k,t0=performance.now();
+function zoomAnim(f,cx=W/2,cy=H/2){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math.min(kmin*60,k*f)),mx=(cx-tx)/k,my=(cy-ty)/k,t0=performance.now();
  const step=t=>{const p=Math.min(1,(t-t0)/250),e=1-(1-p)**3;k=k0+(k1-k0)*e;tx=cx-mx*k;ty=cy-my*k;apply();place();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
 $('zi').onclick=()=>zoomAnim(1.8);$('zo').onclick=()=>zoomAnim(1/1.8);$('zr').onclick=()=>{fit();close()};
 
 function tap(e){
  const el=document.elementFromPoint(e.clientX,e.clientY);let hit=el&&el.closest('[data-i]');
- if(M.ko&&(!hit||M.list[+hit.dataset.i].land)){ // 작은 도시는 살짝 빗나가게 눌러도 골라져요
-  let best=16;for(const c of M.list){if(c.land||Math.sqrt(c.ar)*k>30)continue;const r=Math.hypot(c.x*k+tx-e.clientX,c.y*k+ty-e.clientY);if(r<best){best=r;hit=dots.querySelector(`[data-i="${M.list.indexOf(c)}"]`)||land.querySelector(`[data-i="${M.list.indexOf(c)}"]`)}}
+ if(M.ko&&!hit&&lv==='si'){ // 작은 도시는 살짝 빗나가게 눌러도 골라져요
+  let best=16;for(const c of M.list){if(c.do||Math.sqrt(c.ar)*k>30)continue;const r=Math.hypot(c.x*k+tx-e.clientX,c.y*k+ty-e.clientY);if(r<best){best=r;hit=land.querySelector(`[data-i="${M.list.indexOf(c)}"]`)}}
  }
+ if(lv==='do'&&!hit&&$('plain').firstChild.isPointInFill(new DOMPoint((e.clientX-tx)/k,(e.clientY-ty)/k))){zoomAnim(2.6,e.clientX,e.clientY);return} // 서울 같은 큰 도시 자리를 누르면 크게 보여줘요
  if(!hit||hit.closest('#lab')){close();return}
  open(M.list[+hit.dataset.i],e.clientX,e.clientY);
 }
@@ -288,11 +299,10 @@ let anchor=null;
 function open(c,x,y){
  document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));sel=c;
  const i=M.list.indexOf(c);land.querySelector(`[data-i="${i}"]`)?.classList.add('sel');dots.querySelector(`[data-i="${i}"]`)?.classList.add('sel');
- const p=land.querySelector(`[data-i="${i}"]`);if(p&&!c.land)land.appendChild(p);
- $('whole').innerHTML=c.land?`<path d="${c.all}"/>`:'';
+ const p=land.querySelector(`[data-i="${i}"]`);if(p)land.appendChild(p);
  const f=$('pf');
  if(mode==='world'){f.className='flag';f.innerHTML=DATA.flags[c.a2]||''}
- else{f.className='flag shape';const b=(c.land?$('whole').firstChild:p).getBBox(),pad=M.ko?Math.max(b.width,b.height)*.05:6;f.innerHTML=`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}"><path d="${c.all||c.d}" fill="${fillOf(c)}" stroke="#2b3a55" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+ else{f.className='flag shape';const b=p.getBBox(),pad=M.ko?Math.max(b.width,b.height)*.05:6;f.innerHTML=`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}"><path d="${c.d}" fill="${FILL[c.c||0]}" stroke="#2b3a55" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
  $('pe').textContent=c.en||'';$('pi').textContent=c.in||'';$('pd').textContent=c.t||'';$('pk').textContent=c.ko;
  pop.hidden=false;pop.style.animation='none';pop.offsetWidth;pop.style.animation='';
  anchor={mx:(x-tx)/k,my:(y-ty)/k};place();
@@ -305,7 +315,7 @@ function place(){
  if(top<70)top=Math.min(H-ph-12,y+24);
  pop.style.left=left+'px';pop.style.top=Math.max(12,top)+'px';
 }
-function close(){pop.hidden=true;sel=null;$('whole').innerHTML='';document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
+function close(){pop.hidden=true;sel=null;document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
 $('close').onclick=close;
 $('say').onclick=()=>sel&&sayItem(sel);
 
@@ -325,8 +335,8 @@ function go(m){$('start').hidden=true;build(m);$('hint').classList.remove('off')
 $('gw').onclick=()=>go('world');$('gs').onclick=()=>{location.href='solar/index.html'};$('gb').onclick=()=>{location.href='body/index.html'};$('gu').onclick=()=>go('us');$('gk').onclick=()=>go('kr');
 $('home').onclick=()=>{close();$('start').hidden=false};
 $('st').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
-function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${fillOf(c)}"/>`:'').join('')}
-mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);mini($('mk'),DATA.kr.list,[-390,-212,740,446],0);
+function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('')}
+mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);mini($('mk'),DATA.kr.list.filter(c=>c.do),[-390,-212,740,446],0);$('mk').insertAdjacentHTML('afterbegin',`<path d="${DATA.kr.land}" fill="#fffaea"/>`);
 addEventListener('resize',()=>{if(!M)return;const r=k/kmin;fit();if(r>1){zoomAt(W/2,H/2,r)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('load').remove();
