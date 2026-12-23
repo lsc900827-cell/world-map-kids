@@ -27,6 +27,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--sea);color:var(-
 .lab text tspan.en{font-family:var(--e);font-weight:600;fill:#4d5f80}
 .sea text{font-family:var(--k);fill:#3b82c4;text-anchor:middle;pointer-events:none;opacity:.85}
 .sea text tspan.en{font-family:var(--e);font-weight:800;fill:#e0577a}
+.near,.bord,.whole{pointer-events:none}
+.near path{fill:#e9ecdf;stroke:#d3dac6;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.bord path{fill:none;stroke:#6d7fa3;stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round;opacity:.75}
+.whole path{fill:#ffd400;fill-opacity:.28;stroke:#2b3a55;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.lab text.pv{fill:#5b4a9c;font-size:16px}.lab text.nb{fill:#8b94a3}.lab text.mk{fill:#3b82c4}
 .deco{pointer-events:none}
 .fly{animation:fly 2.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 .prop{animation:prop .18s linear infinite;transform-box:fill-box;transform-origin:center}
@@ -67,6 +72,9 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 #pop .flag.shape svg{width:88%;height:88%}
 #pop .en{font:800 clamp(26px,3.6vw,34px)/1.05 var(--e);color:#2b3a55}
 #pop .ko{font:400 26px/1.2 var(--k);color:#f0624d;margin-top:4px}
+#pop .in{font:400 19px/1.2 var(--k);color:#3b82c4;margin-top:2px}
+#pop .ds{font:400 20px/1.4 var(--k);color:#3b4a66;margin-top:8px;word-break:keep-all}
+#pop :is(.en,.in,.ds):empty{display:none}
 #pop .row{display:flex;justify-content:center;gap:10px;margin-top:12px}
 #pop button{border:0;border-radius:999px;min-height:52px;font:400 20px var(--k);cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:0 20px}
 #say{background:#2f8fd8;color:#fff;box-shadow:0 4px 0 #1f6fae}
@@ -76,6 +84,8 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 #say svg{width:26px;height:26px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#3b82c4}
 button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
+/* 가로 화면: 카드 5장을 3장 + 2장으로 놓아 한눈에 보이게 */
+@media (orientation:landscape) and (min-width:700px){.cards{gap:24px;max-width:calc(114vh + 50px)}.card{flex:0 1 38vh;padding:min(18px,2vh)}.card b{font-size:min(34px,4.4vh);white-space:nowrap;margin-top:min(12px,1.2vh)}.card i{font-size:min(22px,2.8vh)}#start p{margin:min(10px,1vh) 0 min(24px,2.4vh)}#start h2{font-size:min(72px,8vh)}}
 @media (prefers-reduced-motion:reduce){#pop,#say.talk,.fly,.prop{animation:none}}
 </style>
 </head>
@@ -87,6 +97,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <div class="cards">
 <button class="card" id="gw"><svg id="mw" viewBox="0 0 10 10"></svg><b>세계 지도</b><i>World</i></button>
 <button class="card" id="gu"><svg id="mu" viewBox="0 0 10 10"></svg><b>미국 50개 주</b><i>50 States</i></button>
+<button class="card" id="gk"><svg id="mk" viewBox="0 0 10 10"></svg><b>한국 지도</b><i>우리나라</i></button>
 <button class="card" id="gs"><svg viewBox="0 0 160 90" style="background:#0b1030"><g fill="#fff" opacity=".8"><circle cx="20" cy="12" r=".8"/><circle cx="60" cy="8" r=".6"/><circle cx="140" cy="14" r=".9"/><circle cx="110" cy="80" r=".7"/><circle cx="150" cy="60" r=".6"/><circle cx="34" cy="78" r=".7"/><circle cx="92" cy="6" r=".5"/></g><g fill="none" stroke="#6f8fd0" stroke-width=".6" opacity=".7"><ellipse cx="40" cy="48" rx="30" ry="11"/><ellipse cx="40" cy="48" rx="52" ry="20"/><ellipse cx="40" cy="48" rx="78" ry="30"/><ellipse cx="40" cy="48" rx="108" ry="40"/></g><circle cx="40" cy="48" r="15" fill="#ffb02e"/><circle cx="40" cy="48" r="19" fill="#ffb02e" opacity=".25"/><circle cx="68" cy="55" r="3.2" fill="#3a7bd5"/><circle cx="66.8" cy="54" r="1.2" fill="#6cc070"/><circle cx="21" cy="37" r="2.6" fill="#d8763a"/><circle cx="92" cy="34" r="8" fill="#d9a066"/><path d="M85 31.5h14M84.5 35h15" stroke="#b5703a" stroke-width="1.2"/><g transform="rotate(-18 128 60)"><ellipse cx="128" cy="60" rx="14" ry="3.6" fill="none" stroke="#e8d3a0" stroke-width="2"/><circle cx="128" cy="60" r="6.5" fill="#e9cf8f"/><path d="M114.6 61a14 3.6 0 0 0 26.8 0" fill="none" stroke="#e8d3a0" stroke-width="2"/></g><circle cx="146" cy="30" r="3.5" fill="#5aa9e6"/></svg><b>태양계</b><i>Solar System</i></button>
 <button class="card" id="gb"><svg viewBox="0 0 160 90" style="background:#ffe3b8"><g stroke="#2b3a55" stroke-width="1.6" stroke-linejoin="round"><path d="M42 90C42 70 56 64 71 62V54H89V62C104 64 118 70 118 90Z" fill="#ffd9b8" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/><circle cx="80" cy="33" r="26" fill="#ffd9b8"/><path d="M80 12C73 7 65 9 63 14C56 15 54 21 57 25C56 31 62 34 67 32C71 36 77 35 80 32C83 35 89 36 93 32C98 34 104 31 103 25C106 21 104 15 97 14C95 9 87 7 80 12Z" fill="#ffabc0" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/><path d="M80 72C76 65 66 69 69 77C71 83 77 86 81 90C86 86 92 82 92 76C92 68 83 67 80 72Z" fill="#ee4b55" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/></g><circle cx="71" cy="42" r="2.6" fill="#2b3a55"/><circle cx="89" cy="42" r="2.6" fill="#2b3a55"/><path d="M75 49q5 5 10 0" fill="none" style="stroke:#2b3a55;stroke-width:1.8;vector-effect:none" stroke-linecap="round"/><g transform="rotate(-35 26 46)" fill="#fffbee" stroke="#2b3a55" stroke-width="1.6"><path d="M14 42a4.5 4.5 0 1 0-4 5a4.5 4.5 0 1 0 4 5H38a4.5 4.5 0 1 0 4-5a4.5 4.5 0 1 0-4-5Z" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/></g><path d="M124 44c0-9 16-9 16 0s-16 8-16 15 16 6 16-1" fill="none" style="stroke:#2b3a55;stroke-width:9;vector-effect:none" stroke-linecap="round"/><path d="M124 44c0-9 16-9 16 0s-16 8-16 15 16 6 16-1" fill="none" style="stroke:#ff9d8c;stroke-width:6;vector-effect:none" stroke-linecap="round"/></svg><b>우리 몸</b><i>My Body</i></button>
 </div>
@@ -106,7 +117,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <pattern id="wave" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M6 20q8-7 16 0t16 0" fill="none" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/></pattern>
 </defs>
 <rect id="seaBg" x="-99999" y="-99999" width="199998" height="199998" fill="#bfe8f8"/>
-<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="shadow" id="shadow"></g><g class="hit" id="hit"></g><g class="land" id="land"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
+<g id="vp"><g id="blobs"></g><rect id="seaW" x="-99999" y="-99999" width="199998" height="199998" fill="url(#wave)"/><g class="sea" id="seaLab"></g><g class="deco" id="deco"></g><g class="near" id="near"></g><g class="shadow" id="shadow"></g><g class="hit" id="hit"></g><g class="land" id="land"></g><g class="bord" id="bord"></g><g class="whole" id="whole"></g><g class="dots" id="dots"></g><g class="lab" id="lab"></g></g>
 </svg>
 <header>
 <h1 id="ttl"></h1>
@@ -123,9 +134,12 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <div class="flag" id="pf"></div>
 <div class="en" id="pe"></div>
 <div class="ko" id="pk"></div>
+<div class="in" id="pi"></div>
+<div class="ds" id="pd"></div>
 <div class="row"><button id="say"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>다시 듣기</button></div>
 </div>
 <script src="data.js"></script>
+<script src="korea.js"></script>
 <script>
 {
 const $=s=>document.getElementById(s), NS='http://www.w3.org/2000/svg';
@@ -159,6 +173,10 @@ const MODES={
  us:{list:DATA.us.list,box:[-70,0,1110,620],speakHint:'주를 눌러 보세요!',
   sea:[['태평양','Pacific Ocean',-20,330,1.1],['대서양','Atlantic Ocean',985,400,1],['멕시코만','Gulf of Mexico',690,555,.9]],
   deco:[['whale',-40,420,100],['ship',960,500,70],['dolphin',575,600,70],['fish',900,560,30],['cloud',440,20,90],['sail',60,240,60]],
+  blobs:[]},
+ kr:{list:DATA.kr.list,box:[-240,-215,485,452],speakHint:'도시를 눌러 보세요!',ko:true,
+  sea:[['동해','',130,-60,1.1],['서해','',-190,-20,1.1],['남해','',30,175,.9]],
+  deco:[['whale',150,40,46],['ship',-205,70,34],['dolphin',120,150,32],['fish',-170,130,16],['fish',-160,138,13],['sail',-20,190,24],['turtle',-215,-110,24],['octo',205,-70,26],['cloud',60,-190,40]],
   blobs:[]}
 };
 let mode='world',M,sel=null,first=true;
@@ -167,21 +185,41 @@ const SAY={CD:'D R Congo'};
 let k=1,tx=0,ty=0,kmin=1,W=0,H=0;
 const labEls=[],dotEls=[];
 
+const fillOf=c=>c.f||FILL[c.c||0];
+// 한국 지도 이름표: 앞에 있는 것일수록 먼저 자리를 잡고, 겹치는 것은 확대하면 나타나요
+const krl=DATA.kr.list,KRLAB=[
+ ...krl.filter(c=>c.big).map(c=>({t:c.lb||c.ko,x:c.x,y:c.y,cls:'',s:17})),
+ ...krl.filter(c=>c.land).map(c=>({t:c.lb,x:c.x,y:c.y,cls:'pv',s:19})),
+ ...DATA.kr.marks.map(([t,x,y,n])=>({t,x,y,cls:n?'nb':'mk',s:16})),
+ ...krl.filter(c=>!c.big&&!c.land).sort((a,b)=>b.ar-a.ar).map(c=>({t:c.lb||c.ko,full:c.ko,x:c.x,y:c.y,cls:'',s:14,ar:c.ar}))];
+function krLabels(){
+ const placed=[],z=Math.min(1.5,Math.sqrt(k/kmin));
+ KRLAB.forEach((l,i)=>{const e=lab.children[i],fs=Math.min(26,l.s*z);
+  const t=l.full&&Math.sqrt(l.ar)*k>l.full.length*fs+10?l.full:l.t,w=t.length*fs*.92+4,h=fs*1.1,x=l.x*k+tx,y=l.y*k+ty;
+  const b=[x-w/2,y-h/2,x+w/2,y+h/2],hide=(l.ar&&Math.sqrt(l.ar)*k<14)||placed.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]);
+  e.style.display=hide?'none':'';if(hide)return;placed.push(b);
+  if(e.textContent!==t)e.textContent=t;e.style.fontSize=fs/k+'px';e.setAttribute('stroke-width',4/k);e.setAttribute('dy',fs*.35/k)});
+}
 function build(m){
- M=MODES[m];mode=m;$('ttl').innerHTML=[...(m==='world'?'세계 지도':'미국 50개 주')].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
- land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('');
+ M=MODES[m];mode=m;$('ttl').innerHTML=[...({world:'세계 지도',us:'미국 50개 주',kr:'한국 지도'}[m])].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
+ land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" d="${c.d}" fill="${fillOf(c)}"/>`:'').join('');
  shadow.innerHTML=M.list.map(c=>c.d&&c.ar>40?`<path d="${c.d}"/>`:'').join('');
  hit.innerHTML=M.list.map((c,i)=>c.d&&c.ar<40?`<path data-i="${i}" d="${c.d}"/>`:'').join('');
- dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${FILL[c.c||0]}"/>`:'').join('');
- lab.innerHTML=M.list.filter(c=>c.ar>=40).map((c,i)=>`<text data-i="${M.list.indexOf(c)}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
+ dots.innerHTML=M.list.map((c,i)=>c.ar<40?`<circle data-i="${i}" cx="${c.x}" cy="${c.y}" r="5" fill="${fillOf(c)}"/>`:'').join('');
+ $('near').innerHTML=M.ko?`<path d="${DATA.kr.near}"/>`:'';$('bord').innerHTML=M.ko?`<path d="${DATA.kr.border}"/>`:'';$('whole').innerHTML='';
+ if(M.ko)lab.innerHTML=KRLAB.map(l=>`<text class="${l.cls}" x="${l.x}" y="${l.y}">${l.t}</text>`).join('');
+ else lab.innerHTML=M.list.filter(c=>c.ar>=40).map((c,i)=>`<text data-i="${M.list.indexOf(c)}" x="${c.x}" y="${c.y}"><tspan class="ko">${esc(c.ko)}</tspan><tspan class="en" x="${c.x}" dy="1.05em">${esc(c.en)}</tspan></text>`).join('');
  seaLab.innerHTML=M.sea.map(([ko,en,lo,la,s])=>{const[x,y]=m==='world'?P(lo,la):[lo,la];return`<text x="${x}" y="${y}" data-s="${s}"><tspan>${ko}</tspan><tspan class="en" x="${x}" dy="1.1em">${en}</tspan></text>`}).join('');
  deco.innerHTML=M.deco.map(([n,x,y,s])=>`<use href="#${n}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}"/>`).join('');
  if(M.plane){const[x,y]=P(M.plane[0],M.plane[1]),s=M.plane[2];deco.insertAdjacentHTML('beforeend',`<g transform="translate(${x-s/2},${y-s*.33}) scale(${s/200})"><g class="fly">${PLANE}</g></g>`)}
  blobs.innerHTML=M.blobs.map(([lo,la,r])=>{const[x,y]=P(lo,la);return`<ellipse cx="${x}" cy="${y}" rx="${r*1.6}" ry="${r}" fill="#d6f2fc"/>`}).join('');
- labEls.length=0;lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
+ labEls.length=0;if(!M.ko)lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
  dotEls.length=0;dots.querySelectorAll('circle').forEach(d=>dotEls.push([d,M.list[+d.dataset.i]]));
+ if(M.ko){ // 독도는 아주 작아서 멀리서도 보이게 점을 찍어요 (누르면 경상북도)
+  const gb=M.list.findIndex(c=>c.ko==='경상북도'),[x,y]=DATA.kr.dokdo;dots.insertAdjacentHTML('beforeend',`<circle data-i="${gb}" cx="${x}" cy="${y}" r="5" fill="#c3a0ee"/>`);dotEls.push([dots.lastChild,{ar:1}]);
+ }
  $('hint').textContent=M.speakHint;
- svg.setAttribute('aria-label',m==='world'?'세계지도':'미국 지도');
+ svg.setAttribute('aria-label',{world:'세계지도',us:'미국 지도',kr:'한국 지도'}[m]);
  fit();
 }
 function fit(){
@@ -198,7 +236,7 @@ function clamp(){
 let raf=0;
 function apply(){clamp();vp.setAttribute('transform',`translate(${tx},${ty}) scale(${k})`);if(!raf)raf=requestAnimationFrame(labels);}
 function labels(){
- raf=0;
+ raf=0;if(M.ko)krLabels();
  for(const[t,c,ko,en] of labEls){
   const side=Math.sqrt(c.ar)*k;
   let fs=Math.max(12,Math.min(24,side/6));
@@ -239,7 +277,10 @@ function zoomAnim(f){cancelAnimationFrame(anim);const k0=k,k1=Math.max(kmin,Math
 $('zi').onclick=()=>zoomAnim(1.8);$('zo').onclick=()=>zoomAnim(1/1.8);$('zr').onclick=()=>{fit();close()};
 
 function tap(e){
- const el=document.elementFromPoint(e.clientX,e.clientY);const hit=el&&el.closest('[data-i]');
+ const el=document.elementFromPoint(e.clientX,e.clientY);let hit=el&&el.closest('[data-i]');
+ if(M.ko&&(!hit||M.list[+hit.dataset.i].land)){ // 작은 도시는 살짝 빗나가게 눌러도 골라져요
+  let best=16;for(const c of M.list){if(c.land||Math.sqrt(c.ar)*k>30)continue;const r=Math.hypot(c.x*k+tx-e.clientX,c.y*k+ty-e.clientY);if(r<best){best=r;hit=dots.querySelector(`[data-i="${M.list.indexOf(c)}"]`)||land.querySelector(`[data-i="${M.list.indexOf(c)}"]`)}}
+ }
  if(!hit||hit.closest('#lab')){close();return}
  open(M.list[+hit.dataset.i],e.clientX,e.clientY);
 }
@@ -247,14 +288,15 @@ let anchor=null;
 function open(c,x,y){
  document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));sel=c;
  const i=M.list.indexOf(c);land.querySelector(`[data-i="${i}"]`)?.classList.add('sel');dots.querySelector(`[data-i="${i}"]`)?.classList.add('sel');
- const p=land.querySelector(`[data-i="${i}"]`);if(p)land.appendChild(p);
+ const p=land.querySelector(`[data-i="${i}"]`);if(p&&!c.land)land.appendChild(p);
+ $('whole').innerHTML=c.land?`<path d="${c.all}"/>`:'';
  const f=$('pf');
  if(mode==='world'){f.className='flag';f.innerHTML=DATA.flags[c.a2]||''}
- else{f.className='flag shape';const b=p.getBBox(),pad=6;f.innerHTML=`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}"><path d="${c.d}" fill="${FILL[c.c]}" stroke="#2b3a55" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
- $('pe').textContent=c.en;$('pk').textContent=c.ko;
+ else{f.className='flag shape';const b=(c.land?$('whole').firstChild:p).getBBox(),pad=M.ko?Math.max(b.width,b.height)*.05:6;f.innerHTML=`<svg viewBox="${b.x-pad} ${b.y-pad} ${b.width+pad*2} ${b.height+pad*2}"><path d="${c.all||c.d}" fill="${fillOf(c)}" stroke="#2b3a55" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
+ $('pe').textContent=c.en||'';$('pi').textContent=c.in||'';$('pd').textContent=c.t||'';$('pk').textContent=c.ko;
  pop.hidden=false;pop.style.animation='none';pop.offsetWidth;pop.style.animation='';
  anchor={mx:(x-tx)/k,my:(y-ty)/k};place();
- labels();say(SAY[c.a2]&&mode==='world'?SAY[c.a2]:c.en);$('hint').classList.add('off');
+ labels();sayItem(c);$('hint').classList.add('off');
 }
 function place(){
  if(pop.hidden||!anchor)return;
@@ -263,27 +305,28 @@ function place(){
  if(top<70)top=Math.min(H-ph-12,y+24);
  pop.style.left=left+'px';pop.style.top=Math.max(12,top)+'px';
 }
-function close(){pop.hidden=true;sel=null;document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
+function close(){pop.hidden=true;sel=null;$('whole').innerHTML='';document.querySelectorAll('.sel').forEach(n=>n.classList.remove('sel'));labels();speechSynthesis?.cancel()}
 $('close').onclick=close;
-$('say').onclick=()=>sel&&say(SAY[sel.a2]&&mode==='world'?SAY[sel.a2]:sel.en);
+$('say').onclick=()=>sel&&sayItem(sel);
 
-// --- speech (English)
-let voice=null;
-function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=vs.find(v=>/google|samantha/i.test(v.name))||vs[0]||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang))||null}
+// --- speech (한국 지도는 한국어, 나머지는 영어)
+let voice=null,koVoice=null;
+const sayItem=c=>M.ko?say(c.ko,true):say(SAY[c.a2]&&mode==='world'?SAY[c.a2]:c.en);
+function pickVoice(){const ks=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));koVoice=ks.find(v=>/google|yuna/i.test(v.name))||ks[0]||null;const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]US/i.test(v.lang));voice=vs.find(v=>/google|samantha/i.test(v.name))||vs[0]||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang))||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(t){
+function say(t,ko){
  if(!('speechSynthesis' in window))return;
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.1;
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=ko?'ko-KR':'en-US';const v=ko?koVoice:voice;if(v)u.voice=v;u.rate=.85;u.pitch=1.1;
  const b=$('say');u.onstart=()=>b.classList.add('talk');u.onend=u.onerror=()=>b.classList.remove('talk');
  speechSynthesis.speak(u);
 }
 
 function go(m){$('start').hidden=true;build(m);$('hint').classList.remove('off')}
-$('gw').onclick=()=>go('world');$('gs').onclick=()=>{location.href='solar/index.html'};$('gb').onclick=()=>{location.href='body/index.html'};$('gu').onclick=()=>go('us');
+$('gw').onclick=()=>go('world');$('gs').onclick=()=>{location.href='solar/index.html'};$('gb').onclick=()=>{location.href='body/index.html'};$('gu').onclick=()=>go('us');$('gk').onclick=()=>go('kr');
 $('home').onclick=()=>{close();$('start').hidden=false};
 $('st').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
-function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('')}
-mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);
+function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${fillOf(c)}"/>`:'').join('')}
+mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);mini($('mk'),DATA.kr.list,[-390,-212,740,446],0);
 addEventListener('resize',()=>{if(!M)return;const r=k/kmin;fit();if(r>1){zoomAt(W/2,H/2,r)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('load').remove();
