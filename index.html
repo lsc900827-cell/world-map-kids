@@ -196,11 +196,12 @@ const krl=DATA.kr.list,KRLAB=[
  ...DATA.kr.marks.map(([t,x,y,n])=>({t,x,y,cls:n?'nb':'mk',s:16})),
  ...krl.filter(c=>c.lb==='송도').map(c=>({t:c.lb,x:c.x,y:c.y,cls:'',s:14,left:1})), // 작아서 왼쪽 바다에 이름을 써요
  ...krl.filter(c=>!c.big&&!c.do&&c.lb!=='송도').sort((a,b)=>b.ar-a.ar).map(c=>({t:c.lb||c.ko,full:c.ko,x:c.x,y:c.y,cls:'',s:14,ar:c.ar}))];
-let lv=''; // 축소하면 도(do)만, 확대하면 시(si)만 보여요
+let hintT=0,lv=''; // 축소하면 도(do)만, 확대하면 시(si)만 보여요
 function level(){
  const n=M.ko?(k<kmin*1.6?'do':'si'):'';if(n===lv)return;lv=n;
  svg.classList.toggle('lv-do',n==='do');svg.classList.toggle('lv-si',n==='si');if(!n)return;
  if(sel)close();$('hint').textContent=n==='do'?'도를 눌러 보세요! 확대하면 도시가 보여요':'도시를 눌러 보세요!';$('hint').classList.remove('off');
+ clearTimeout(hintT);hintT=setTimeout(()=>{if(lv)$('hint').classList.add('off')},3500); // 제주도를 가리지 않게 잠깐만 보여줘요
 }
 function krLabels(){
  const placed=[],z=Math.min(1.5,Math.sqrt(k/kmin))*(Math.min(W,H)<500?.82:1);
