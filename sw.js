@@ -1,6 +1,6 @@
 // 인터넷이 되면 항상 최신 파일을 받고, 안 되면 저장해 둔 파일로 열어요.
-const V='map-v11';
-const FILES=['./','./index.html','./data.js','./korea.js','./canada.js','./manifest.json','./icon-192.png','./icon-512.png','./face.webp',
+const V='map-v12';
+const FILES=['./','./index.html','./data.js','./korea.js','./canada.js','./russia.js','./manifest.json','./icon-192.png','./icon-512.png','./face.webp',
  './body/','./body/index.html','./body/data.js',
  './solar/','./solar/index.html','./solar/app.js','./solar/tex/callisto.webp','./solar/tex/ceres.webp','./solar/tex/charon.webp','./solar/tex/deimos.webp','./solar/tex/earth.webp','./solar/tex/enceladus.webp','./solar/tex/europa.webp','./solar/tex/ganymede.webp','./solar/tex/io.webp','./solar/tex/jupiter.webp','./solar/tex/mars.webp','./solar/tex/mercury.webp','./solar/tex/mimas.webp','./solar/tex/moon.webp','./solar/tex/neptune.webp','./solar/tex/phobos.webp','./solar/tex/pluto.webp','./solar/tex/saturn-ring.webp','./solar/tex/saturn.webp','./solar/tex/sun.webp','./solar/tex/titan.webp','./solar/tex/titania.webp','./solar/tex/triton.webp','./solar/tex/uranus.webp','./solar/tex/venus.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});

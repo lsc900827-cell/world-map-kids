@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>세계 나라 탐험</title>
-<meta name="claude:search" content="어린이용 그림 세계지도 앱. 지도에서 나라나 미국·캐나다의 주를 누르면 작은 창이 떠서 국기와 영어·한국어 이름을 보여주고 영어로 이름을 읽어준다. 손가락으로 확대·축소하고 끌어서 움직일 수 있다. 파스텔 색 나라와 고래, 배가 떠 있는 하늘색 바다로 그려진 키즈 지도.">
+<meta name="claude:search" content="어린이용 그림 세계지도 앱. 지도에서 나라나 미국·캐나다의 주, 러시아의 지역을 누르면 작은 창이 떠서 국기와 영어·한국어 이름을 보여주고 영어로 이름을 읽어준다. 손가락으로 확대·축소하고 끌어서 움직일 수 있다. 파스텔 색 나라와 고래, 배가 떠 있는 하늘색 바다로 그려진 키즈 지도.">
 <meta name="theme-color" content="#7fd0f0">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
@@ -87,9 +87,11 @@ h1 span:nth-child(5n+1){color:#f0624d}h1 span:nth-child(5n+2){color:#f6a320}h1 s
 #say svg{width:26px;height:26px}
 #load{position:fixed;inset:0;display:grid;place-items:center;font-size:28px;color:#3b82c4}
 button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
-/* 가로 화면: 카드 6장을 3장씩 두 줄로 놓아 한눈에 보이게 */
-@media (orientation:landscape) and (min-width:700px){.cards{gap:24px;max-width:calc(114vh + 50px)}.card{flex:0 1 38vh;padding:min(18px,2vh)}.card b{font-size:min(34px,4.4vh);white-space:nowrap;margin-top:min(12px,1.2vh)}.card i{font-size:min(22px,2.8vh)}#start p{margin:min(10px,1vh) 0 min(24px,2.4vh)}#start h2{font-size:min(72px,8vh)}}
+/* 가로 화면: 카드 7장을 4장, 3장 두 줄로 놓아 한눈에 보이게 */
+@media (orientation:landscape) and (min-width:700px){.cards{gap:24px;max-width:calc(152vh + 80px)}.card{flex:0 1 min(38vh,calc(25% - 18px));padding:min(18px,2vh)}.card b{font-size:min(34px,4.4vh);white-space:nowrap;margin-top:min(12px,1.2vh)}.card i{font-size:min(22px,2.8vh)}#start p{margin:min(10px,1vh) 0 min(24px,2.4vh)}#start h2{font-size:min(72px,8vh)}}
 @media (orientation:portrait) and (max-width:700px){.cards{gap:16px 12px}.card{flex:0 1 calc(50% - 6px);border-radius:24px;padding:10px 10px 12px}.card b{font-size:22px;margin-top:8px}.card i{font-size:16px}}
+/* 세로로 든 태블릿: 2장씩 네 줄이 한 화면에 들어오게 */
+@media (orientation:portrait) and (min-width:701px){.cards{gap:20px;max-width:calc(46vh + 24px)}.card{flex:0 1 min(23vh,calc(50% - 10px));padding:14px 14px 12px}.card b{font-size:28px;margin-top:8px}.card i{font-size:18px}#start p{margin:4px 0 16px}}
 #start{overflow-y:auto;touch-action:pan-y;justify-content:safe center}
 @media (prefers-reduced-motion:reduce){#pop,#say.talk,.fly,.prop{animation:none}}
 </style>
@@ -103,6 +105,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <button class="card" id="gw"><svg id="mw" viewBox="0 0 10 10"></svg><b>세계 지도</b><i>World</i></button>
 <button class="card" id="gu"><svg id="mu" viewBox="0 0 10 10"></svg><b>미국 50개 주</b><i>50 States</i></button>
 <button class="card" id="gc"><svg id="mc" viewBox="0 0 10 10"></svg><b>캐나다 지도</b><i>Canada</i></button>
+<button class="card" id="gr"><svg id="mr" viewBox="0 0 10 10"></svg><b>러시아 지도</b><i>Russia</i></button>
 <button class="card" id="gk"><svg id="mk" viewBox="0 0 10 10"></svg><b>한국 지도</b><i>우리나라</i></button>
 <button class="card" id="gs"><svg viewBox="0 0 160 90" style="background:#0b1030"><g fill="#fff" opacity=".8"><circle cx="20" cy="12" r=".8"/><circle cx="60" cy="8" r=".6"/><circle cx="140" cy="14" r=".9"/><circle cx="110" cy="80" r=".7"/><circle cx="150" cy="60" r=".6"/><circle cx="34" cy="78" r=".7"/><circle cx="92" cy="6" r=".5"/></g><g fill="none" stroke="#6f8fd0" stroke-width=".6" opacity=".7"><ellipse cx="40" cy="48" rx="30" ry="11"/><ellipse cx="40" cy="48" rx="52" ry="20"/><ellipse cx="40" cy="48" rx="78" ry="30"/><ellipse cx="40" cy="48" rx="108" ry="40"/></g><circle cx="40" cy="48" r="15" fill="#ffb02e"/><circle cx="40" cy="48" r="19" fill="#ffb02e" opacity=".25"/><circle cx="68" cy="55" r="3.2" fill="#3a7bd5"/><circle cx="66.8" cy="54" r="1.2" fill="#6cc070"/><circle cx="21" cy="37" r="2.6" fill="#d8763a"/><circle cx="92" cy="34" r="8" fill="#d9a066"/><path d="M85 31.5h14M84.5 35h15" stroke="#b5703a" stroke-width="1.2"/><g transform="rotate(-18 128 60)"><ellipse cx="128" cy="60" rx="14" ry="3.6" fill="none" stroke="#e8d3a0" stroke-width="2"/><circle cx="128" cy="60" r="6.5" fill="#e9cf8f"/><path d="M114.6 61a14 3.6 0 0 0 26.8 0" fill="none" stroke="#e8d3a0" stroke-width="2"/></g><circle cx="146" cy="30" r="3.5" fill="#5aa9e6"/></svg><b>태양계</b><i>Solar System</i></button>
 <button class="card" id="gb"><svg viewBox="0 0 160 90" style="background:#ffe3b8"><g stroke="#2b3a55" stroke-width="1.6" stroke-linejoin="round"><path d="M42 90C42 70 56 64 71 62V54H89V62C104 64 118 70 118 90Z" fill="#ffd9b8" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/><circle cx="80" cy="33" r="26" fill="#ffd9b8"/><path d="M80 12C73 7 65 9 63 14C56 15 54 21 57 25C56 31 62 34 67 32C71 36 77 35 80 32C83 35 89 36 93 32C98 34 104 31 103 25C106 21 104 15 97 14C95 9 87 7 80 12Z" fill="#ffabc0" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/><path d="M80 72C76 65 66 69 69 77C71 83 77 86 81 90C86 86 92 82 92 76C92 68 83 67 80 72Z" fill="#ee4b55" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/></g><circle cx="71" cy="42" r="2.6" fill="#2b3a55"/><circle cx="89" cy="42" r="2.6" fill="#2b3a55"/><path d="M75 49q5 5 10 0" fill="none" style="stroke:#2b3a55;stroke-width:1.8;vector-effect:none" stroke-linecap="round"/><g transform="rotate(-35 26 46)" fill="#fffbee" stroke="#2b3a55" stroke-width="1.6"><path d="M14 42a4.5 4.5 0 1 0-4 5a4.5 4.5 0 1 0 4 5H38a4.5 4.5 0 1 0 4-5a4.5 4.5 0 1 0-4-5Z" style="stroke:#2b3a55;stroke-width:1.6;vector-effect:none"/></g><path d="M124 44c0-9 16-9 16 0s-16 8-16 15 16 6 16-1" fill="none" style="stroke:#2b3a55;stroke-width:9;vector-effect:none" stroke-linecap="round"/><path d="M124 44c0-9 16-9 16 0s-16 8-16 15 16 6 16-1" fill="none" style="stroke:#ff9d8c;stroke-width:6;vector-effect:none" stroke-linecap="round"/></svg><b>우리 몸</b><i>My Body</i></button>
@@ -147,6 +150,7 @@ button:focus-visible{outline:3px solid #2f8fd8;outline-offset:2px}
 <script src="data.js"></script>
 <script src="korea.js"></script>
 <script src="canada.js"></script>
+<script src="russia.js"></script>
 <script>
 {
 const $=s=>document.getElementById(s), NS='http://www.w3.org/2000/svg';
@@ -185,6 +189,10 @@ const MODES={
   sea:[['태평양','Pacific Ocean',-85,560,.9],['대서양','Atlantic Ocean',985,790,.9],['북극해','Arctic Ocean',150,95,.9],['허드슨만','Hudson Bay',528,478,.65,'bay'],['미국','USA',330,790,.9,'nb'],['알래스카','Alaska (USA)',5,250,.7,'nb'],['그린란드','Greenland',715,110,.9,'nb']],
   deco:[['whale',-75,660,80],['bear',300,45,60],['ship',1000,640,64],['dolphin',800,330,56],['fish',545,525,22],['turtle',945,430,40],['sail',-60,470,50]],
   blobs:[]},
+ ru:{list:DATA.ru.list,box:[-60,-20,1825,DATA.ru.box[3]+50],tall:[-15,-20,1630,DATA.ru.box[3]+50],near:DATA.ru.near,hitAr:900,fitLab:true,speakHint:'지역을 눌러 보세요! 확대하면 이름이 더 보여요',
+  sea:[['북극해','Arctic Ocean',950,25,1],['태평양','Pacific Ocean',1690,560,.8,'wide'],['오호츠크해','Sea of Okhotsk',1420,520,.65,'bay'],['베링해','Bering Sea',1570,215,.65,'bay'],['바렌츠해','Barents Sea',500,190,.65,'bay'],['카자흐스탄','Kazakhstan',392,745,.8,'nb'],['몽골','Mongolia',930,865,.8,'nb wide'],['중국','China',1180,890,.9,'nb wide'],['우크라이나','Ukraine',10,390,.65,'nb wide'],['핀란드','Finland',235,165,.55,'nb bay']],
+  deco:[['whale',1690,690,90],['bear',1170,95,70],['ship',480,55,60],['dolphin',1440,575,46],['fish',1390,560,26],['sail',560,130,50],['cloud',120,60,90]],
+  blobs:[]},
  kr:{list:DATA.kr.list,box:[-240,-215,485,452],tall:[-172,-212,310,446],speakHint:'도를 눌러 보세요! 확대하면 시와 군이 보여요',ko:true,
   sea:[['동해','',130,-60,1.1],['서해','',-190,-20,1.1],['남해','',30,175,.9]],
   deco:[['whale',150,40,46],['ship',-205,70,34],['dolphin',120,150,32],['fish',-170,130,16],['fish',-160,138,13],['sail',-20,190,24],['turtle',-215,-110,24],['octo',205,-70,26],['cloud',60,-190,40]],
@@ -220,7 +228,7 @@ function krLabels(){
   if(e.textContent!==t)e.textContent=t;e.setAttribute('x',(x-tx)/k);e.style.fontSize=fs/k+'px';e.setAttribute('stroke-width',4/k);e.setAttribute('dy',fs*.35/k)});
 }
 function build(m){
- M=MODES[m];mode=m;$('ttl').innerHTML=[...({world:'세계 지도',us:'미국 50개 주',ca:'캐나다 지도',kr:'한국 지도'}[m])].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
+ M=MODES[m];mode=m;$('ttl').innerHTML=[...({world:'세계 지도',us:'미국 50개 주',ca:'캐나다 지도',ru:'러시아 지도',kr:'한국 지도'}[m])].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');sel=null;pop.hidden=true;
  land.innerHTML=M.list.map((c,i)=>c.d?`<path data-i="${i}" class="${M.ko?(c.do?'do':'si'):''}" d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('');
  shadow.innerHTML=M.list.map(c=>c.d&&c.ar>40?`<path d="${c.d}"/>`:'').join('');
  hit.innerHTML=M.list.map((c,i)=>c.d&&c.ar<(M.hitAr||40)?`<path data-i="${i}" class="${M.ko?'si':''}" d="${c.d}"/>`:'').join('');
@@ -237,7 +245,7 @@ function build(m){
  labEls.length=0;if(!M.ko)lab.querySelectorAll('text').forEach(t=>labEls.push([t,M.list[+t.dataset.i],t.firstChild,t.lastChild]));
  dotEls.length=0;dots.querySelectorAll('circle').forEach(d=>dotEls.push([d,M.list[+d.dataset.i]]));
  $('hint').textContent=M.speakHint;
- svg.setAttribute('aria-label',{world:'세계지도',us:'미국 지도',ca:'캐나다 지도',kr:'한국 지도'}[m]);
+ svg.setAttribute('aria-label',{world:'세계지도',us:'미국 지도',ca:'캐나다 지도',ru:'러시아 지도',kr:'한국 지도'}[m]);
  fit();
 }
 function fit(){
@@ -268,7 +276,7 @@ function labels(){
  }
  shadow.setAttribute('transform',`translate(0,${4/k})`);
  for(const[d,c] of dotEls){const tiny=Math.sqrt(c.ar||0)*k<7;d.style.display=tiny||c===sel?'':'none';d.setAttribute('r',(c===sel?8:5)/k)}
- for(const t of seaLab.children){const s=+t.dataset.s;t.setAttribute('font-size',Math.max(14,Math.min(30,22*s*Math.sqrt(k/kmin)))/k);if(t.classList.contains('bay'))t.style.display=k<.75?'none':''} // 좁은 만의 이름은 자리가 날 때만
+ for(const t of seaLab.children){const s=+t.dataset.s;t.setAttribute('font-size',Math.max(14,Math.min(30,22*s*Math.sqrt(k/kmin)))/k);if(t.classList.contains('bay'))t.style.display=k<.75?'none':'';if(t.classList.contains('wide'))t.style.display=k<.5?'none':''} // 좁은 만의 이름은 자리가 날 때만
  seaLab.style.display='';
 }
 
@@ -340,11 +348,11 @@ function say(t,ko){
 }
 
 function go(m){$('start').hidden=true;build(m);$('hint').classList.remove('off')}
-$('gw').onclick=()=>go('world');$('gs').onclick=()=>{location.href='solar/index.html'};$('gb').onclick=()=>{location.href='body/index.html'};$('gu').onclick=()=>go('us');$('gc').onclick=()=>go('ca');$('gk').onclick=()=>go('kr');
+$('gw').onclick=()=>go('world');$('gs').onclick=()=>{location.href='solar/index.html'};$('gb').onclick=()=>{location.href='body/index.html'};$('gu').onclick=()=>go('us');$('gc').onclick=()=>go('ca');$('gr').onclick=()=>go('ru');$('gk').onclick=()=>go('kr');
 $('home').onclick=()=>{close();$('start').hidden=false};
 $('st').innerHTML=[...'세계 나라 탐험'].map(c=>c===' '?' ':'<span>'+c+'</span>').join('');
 function mini(el,list,box,minAr){const[bx,by,bw,bh]=box;const pad=bw*0.04,vw=bw+pad*2,vh=vw*9/16;el.setAttribute('viewBox',`${bx-pad} ${by+bh/2-vh/2} ${vw} ${vh}`);el.innerHTML=list.map(c=>c.d&&c.ar>=minAr?`<path d="${c.d}" fill="${FILL[c.c||0]}"/>`:'').join('')}
-mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);mini($('mc'),DATA.ca.list,DATA.ca.box,0);mini($('mk'),DATA.kr.list.filter(c=>c.do),[-390,-212,740,446],0);$('mk').insertAdjacentHTML('afterbegin',`<path d="${DATA.kr.land}" fill="#fffaea"/>`);
+mini($('mw'),DATA.world.list,DATA.world.box,150);mini($('mu'),DATA.us.list,MODES.us.box,0);mini($('mc'),DATA.ca.list,DATA.ca.box,0);mini($('mr'),DATA.ru.list,DATA.ru.box,0);mini($('mk'),DATA.kr.list.filter(c=>c.do),[-390,-212,740,446],0);$('mk').insertAdjacentHTML('afterbegin',`<path d="${DATA.kr.land}" fill="#fffaea"/>`);
 addEventListener('resize',()=>{if(!M)return;const r=k/kmin;fit();if(r>1){zoomAt(W/2,H/2,r)}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 $('load').remove();
