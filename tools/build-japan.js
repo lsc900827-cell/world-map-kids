@@ -44,7 +44,7 @@ for(const f of src)for(const g of f.geometry.type==='Polygon'?[f.geometry.coordi
  // 원자료는 아마미 제도를 오키나와로 잘못 넣어 두어서 가고시마로 바로잡아요 (요론섬 27.0도부터 북쪽, 이헤야섬은 동경 128도 서쪽이라 오키나와)
  if(r===47&&lon>131)continue; // 동쪽으로 멀리 떨어진 다이토 섬들은 빼서 나머지를 크게 보여줘요
  else if(r===47)put(lat>27&&lon>128.3?'46b':47,g,true);
- else if(lat<(r===13?32.5:30))continue; // 아주 먼 바다의 작은 섬(오가사와라, 도카라)은 뺐어요
+ else if(lat<(r===13?33.5:30))continue; // 아주 먼 바다의 작은 섬(오가사와라, 하치조, 도카라)은 뺐어요
  else put(r,g,false);
 }
 // 도법을 네모 칸 [x,y,w,h] 안에 맞춰요 (h가 없으면 가로에만 맞춤)
